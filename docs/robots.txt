@@ -1,0 +1,6 @@
+# Public discovery only; authentication protects member and administrative data.
+# No new provider-specific training preference is introduced here.
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://barunfund.kr/sitemap.xml

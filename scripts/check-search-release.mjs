@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile('docs/index.html','utf8');
+assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
+assert.match(html, /rel="canonical" href="https:\/\/barunfund\.kr\/"/);
+assert.match(html, /property="og:url" content="https:\/\/barunfund\.kr\/"/);
+assert.match(html, /property="og:image" content="https:\/\/barunfund\.kr\/bareun-share.jpg"/);
+assert.doesNotMatch(html, /name="robots" content="noindex/);
+const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
+const anchors = [...new Set([...html.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]))];
+for (const id of anchors) assert.ok(ids.has(id)||id==='admin',`Missing anchor ${id}`);
+const schema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+assert.equal(schema.length,1);
+assert.deepEqual(schema[0]['@graph'].map(n=>n['@type']),['Organization','WebSite','WebPage']);
+assert.ok(html.includes('프라임경영기술(주)'));
+assert.ok(html.includes('유료 진단은 출시 예정입니다.'));
+assert.ok(html.includes('현재 공개된 실제 조달 사례는 없습니다.'));
+const sitemap=await readFile('docs/sitemap.xml','utf8');
+assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]),['https://barunfund.kr/']);
+assert.match(await readFile('docs/robots.txt','utf8'),/Sitemap: https:\/\/barunfund\.kr\/sitemap.xml/);
+console.log(JSON.stringify({status:'passed',publicPages:1,fragmentTargets:anchors.length,structuredData:3}));

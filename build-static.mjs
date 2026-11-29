@@ -5,9 +5,9 @@ import { createRequire } from "node:module";
 import { publicOrigin } from "./src/public-site.mjs";
 
 export const siteTitle = "바른자금 | 기업 자금조달 진단과 상담";
-export const siteDescription = "기업의 자금 용도와 경영 상황을 바탕으로 바른자금에서 자금조달 방향, 판단 근거와 준비할 서류를 확인하세요.";
+export const siteDescription = "중소기업·소상공인을 위한 바른자금의 무료 AI 사전 상담. 자금 용도와 기업 상황에 따라 검토할 방향, 판단 근거와 준비할 자료를 확인하고 상담 보고서를 만들 수 있습니다. 승인 여부와 실행금액은 해당 기관의 심사로 결정됩니다.";
 const siteUrl = publicOrigin + "/";
-const shareImage = "https://raw.githubusercontent.com/mango7557-ui/policy-fund-sea/main/docs/bareun-share.jpg";
+const shareImage = `${publicOrigin}/bareun-share.jpg`;
 const themeInit = `(function(){try{var t=localStorage.getItem('bareunfund-theme')||localStorage.getItem('fundsea-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();`;
 const stylesheets = ["globals.css", "editorial.css", "admin.css", "maritime.css", "landing-entry.css", "landing-details.css"];
 
@@ -79,14 +79,21 @@ export function renderPage({ body = "", scriptTag, styles, preloads = "", publis
     <meta property="og:site_name" content="바른자금">
     <meta property="og:title" content="${siteTitle}">
     <meta property="og:description" content="${siteDescription}">
-    <meta property="og:url" content="http://barunfund.kr/">
+    <meta property="og:url" content="${siteUrl}">
     <meta property="og:image" content="${shareImage}">
     <meta property="og:image:alt" content="바른자금 BAREUN FUND">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="${shareImage}">` : "";
+    <meta name="twitter:image" content="${shareImage}">
+    <script type="application/ld+json">${JSON.stringify({
+      "@context":"https://schema.org", "@graph":[
+        {"@type":"Organization","@id":`${siteUrl}#organization`,name:"프라임경영기술(주)",url:siteUrl,brand:{"@type":"Brand",name:"바른자금"},logo:`${publicOrigin}/bareun-brand.png`},
+        {"@type":"WebSite","@id":`${siteUrl}#website`,name:"바른자금",url:siteUrl,inLanguage:"ko-KR",publisher:{"@id":`${siteUrl}#organization`}},
+        {"@type":"WebPage","@id":`${siteUrl}#webpage`,url:siteUrl,name:siteTitle,description:siteDescription,inLanguage:"ko-KR",isPartOf:{"@id":`${siteUrl}#website`}}
+      ]
+    }).replace(/</g,"\\u003c")}</script>` : '<meta name="robots" content="noindex, nofollow">';
   return `<!doctype html>
 <html lang="ko" data-theme="light">
   <head>
