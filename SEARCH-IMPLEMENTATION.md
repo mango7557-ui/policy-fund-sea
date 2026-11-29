@@ -45,6 +45,8 @@
 
 ## 06 측정 준비와 남은 의존성
 
+사용자가 ‘아직 연결하지 않음 — 측정 준비까지만 진행’으로 확정했다. 계정 생성·소유권 등록·외부 추적 전송은 이번 범위에서 제외한다.
+
 기존 소스에서 GA4·gtag·dataLayer·Plausible·Umami 추적을 찾지 못했다. 연결된 검색 실적 도구도 확인되지 않았다. 방문·노출·클릭·AI 인용·전환의 기준값은 모두 **미확인**이며 0이 아니다. 측정 동의와 대상 속성이 정해지기 전 외부 분석 전송을 추가하지 않는다.
 
 | 예정 지표 | 정의·분모 | 현재 상태 |
@@ -62,3 +64,11 @@ AI 관측 패널 후보: ‘바른자금은 어떤 서비스인가요?’, ‘�
 배포 후 첫 기술 확인과 성과 관측을 분리한다. 계정 연결 후 안정적인 처리 완료 기간 28일을 출발안으로 동기간 비교하되 표본 부족 시 연장한다. Google 원본 PT 등 도구 시간대를 보존한다. 다음 검토 제안: 2026-12-06 색인·수집, 2026-12-27까지 자료가 확보되면 성과 비교. 예약 작업은 만들지 않았다.
 
 공식 근거 확인: [Google AI 안내](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [링크](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [Organization](https://developers.google.com/search/docs/appearance/structured-data/organization), [sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), [OpenAI 봇](https://developers.openai.com/api/docs/bots), [Google AI 성과](https://support.google.com/webmasters/answer/16984139). Bing 도움말 본문은 JS 요구로 도구에서 확인되지 않아 실제 보고서 기능을 확정하지 않았다.
+
+## 최종 검증 기록
+
+공개 기능 릴리스 fdeb176, 2026-11-29 18:54 KST 운영 확인. 8개 GET 표본 모두 기대 상태 통과: 대표 홈·공유 이미지·robots·sitemap 200, HTTP/www/GitHub 별칭은 HTTPS 대표 주소 도착, 존재하지 않는 표본 경로 404. 운영 HTML의 HTTPS canonical·og:url·JSON-LD를 확인했다. 실제 색인이나 검색엔진이 선택한 canonical은 미확인이다.
+
+정적 산출물 검사: 공개 페이지 1개, 고유 fragment 대상 11개(관리 클라이언트 라우트 별도 취급), 구조화 엔터티 3개. 기존 자동 테스트 156개와 TypeScript 검사·정적 배포 빌드 통과. CSS diff 없음. 데스크톱 공고 메뉴 이동과 모바일 FAQ 메뉴 이동·자동 접힘 확인. 모바일 viewport 390px 설정 시 DOM clientWidth/scrollWidth 모두 375px로 가로 넘침 없음. 캡처된 브라우저 error 로그 0개. 모바일 override는 검사 후 해제했다.
+
+상태: 01 기존 구조 확인·유지 / 02 문구 정정 완료 / 03 기술 적용 완료 / 04 공개 배포·표본 검증 완료 / 05 통합 확인 완료 / 06 사용자 지정 범위인 측정 준비 완료. 성과 상태: 미측정. 남은 외부 작업은 분석 계정·소유권 연결과 실제 데이터 확보이며, 디자인 변경 승인 대기 항목은 없다.
