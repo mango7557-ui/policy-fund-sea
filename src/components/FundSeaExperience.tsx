@@ -20,6 +20,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import {
+  DIAGNOSIS_QUESTIONS,
   answerQuestion,
   Answers,
   AnswerKey,
@@ -245,6 +246,9 @@ export default function FundSeaExperience() {
 
   const question = nextQuestion(answers);
   const result = freeDiagnosis(answers);
+  const answeredCount = DIAGNOSIS_QUESTIONS.filter(item => Boolean(answers[item.key])).length;
+  const consultationActive = messages.some(message => message.role === "user") || answeredCount > 0;
+  const journeyStage = result.complete ? 3 : answeredCount >= 3 ? 2 : consultationActive ? 1 : 0;
   const field = useRef<HTMLTextAreaElement>(null);
   const stream = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLElement>(null);
@@ -1125,7 +1129,7 @@ export default function FundSeaExperience() {
               <div className="journey-heading">
                 <span className="mini-label">상담 진행 상황</span>
                 <span className="soft-badge">
-                  {diagnosisStarted ? result.status : "시작 전"}
+                  {["상담 준비", "이야기 듣는 중", "조건 확인 중", "기본 진단 정리됨"][journeyStage]}
                 </span>
               </div>
               <h2>
@@ -1134,12 +1138,15 @@ export default function FundSeaExperience() {
                 가능성을 알아보세요.
               </h2>
               <p className="journey-intro">
-                {diagnosisStarted
-                  ? `${Object.keys(answers).length}개 항목 확인됨 · 대화 중`
-                  : "대화로 정보를 모으면 검토할 방향이 조금씩 선명해져요."}
+                {consultationActive
+                  ? `기본 질문 ${DIAGNOSIS_QUESTIONS.length}개 중 ${answeredCount}개 응답 · 입력하신 내용 기준`
+                  : "편하게 말씀해 주세요. 하나씩 함께 확인할게요."}
               </p>
+              <div className="journey-progress" role="progressbar" aria-label="기본 질문 응답 현황" aria-valuemin={0} aria-valuemax={DIAGNOSIS_QUESTIONS.length} aria-valuenow={answeredCount}>
+                <span style={{width: `${answeredCount / DIAGNOSIS_QUESTIONS.length * 100}%`}} />
+              </div>
               <ol className="journey-steps">
-                <li className={messages.length ? "current" : ""}>
+                <li className={journeyStage === 1 ? "current" : journeyStage > 1 ? "done" : ""} aria-current={journeyStage === 1 ? "step" : undefined}>
                   <span>01</span>
                   <div>
                     <strong>기업 이야기 듣기</strong>
@@ -1148,18 +1155,18 @@ export default function FundSeaExperience() {
                     </small>
                   </div>
                 </li>
-                <li className={Object.keys(answers).length > 3 ? "current" : ""}>
+                <li className={journeyStage === 2 ? "current" : journeyStage > 2 ? "done" : ""} aria-current={journeyStage === 2 ? "step" : undefined}>
                   <span>02</span>
                   <div>
                     <strong>가능한 방향 살펴보기</strong>
                     <small>
-                      {diagnosisStarted
+                      {answeredCount >= 3
                         ? result.reasons[0]
                         : "기본 자격과 확인할 조건을 정리해요"}
                     </small>
                   </div>
                 </li>
-                <li className={result.complete ? "current" : ""}>
+                <li className={journeyStage === 3 ? "current" : ""} aria-current={journeyStage === 3 ? "step" : undefined}>
                   <span>03</span>
                   <div>
                     <strong>다음 단계 안내받기</strong>

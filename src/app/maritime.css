@@ -19,3 +19,31 @@ html[data-theme] .journey-card{background:#dbeaf1;color:#183b51;border-radius:14
 .brand-guide-logo{display:block;flex:0 0 auto;background:#fff;border-radius:4px;line-height:0}.brand-guide-logo img{display:block;width:176px;height:auto}.footer-top .brand-guide-logo img{width:150px}html[data-theme="light"] .hero-actions button,html[data-theme="light"] .header-cta{background:#16834a;color:#fff}html[data-theme="light"] .hero-content h1 span{color:#102b55}html[data-theme="light"] .closing-section{background:#f5f7fa!important;color:#102b55!important}html[data-theme="light"] .closing-section button{background:#16834a;color:white}html[data-theme="light"] .sea-message.user p{background:#16834a!important;color:white}html[data-theme] .desktop-nav{gap:16px}@media(max-width:640px){.brand-guide-logo img{width:145px}.footer-top .brand-guide-logo img{width:130px}}
 .brand-services{padding-top:90px;padding-bottom:90px}.brand-services-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--editor-line);border-radius:12px;overflow:hidden}.brand-services-grid article{padding:28px;min-width:0}.brand-services-grid article+article{border-left:1px solid var(--editor-line)}.brand-services-grid span{color:var(--accent);font-size:var(--type-label)}.brand-services-grid h3{margin:24px 0 12px;font-size:20px}.brand-services-grid p,.brand-services-status{font-size:var(--type-body);line-height:1.8;color:var(--editor-muted)}.brand-services-status{margin-top:20px}@media(max-width:900px){.brand-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-services-grid article:nth-child(3){border-left:0;border-top:1px solid var(--editor-line)}.brand-services-grid article:nth-child(4){border-top:1px solid var(--editor-line)}}@media(max-width:640px){.brand-services{padding-top:55px;padding-bottom:55px}.brand-services-grid{grid-template-columns:1fr}.brand-services-grid article+article{border-left:0;border-top:1px solid var(--editor-line)}}
 .cases-section,.success-section{padding-top:90px;padding-bottom:90px}.case-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--editor-line);border-radius:12px;overflow:hidden}.case-list article{padding:30px;min-width:0}.case-list article+article{border-left:1px solid var(--editor-line)}.case-list span,.case-list strong{font-size:var(--type-label);color:var(--editor-muted)}.case-list h3{font-size:19px;line-height:1.45;margin:30px 0 14px}.case-list p,.success-note p{font-size:var(--type-body);line-height:1.8;color:var(--editor-muted)}.case-list strong{display:block;margin-top:30px}.cases-action{margin-top:24px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;gap:18px;border:1px solid var(--editor-line);border-radius:6px;background:var(--paper);color:var(--editor-ink)}.success-note{display:flex;align-items:flex-start;gap:18px;padding:28px;border:1px solid var(--editor-line);border-radius:12px;max-width:720px}.success-note p{margin:8px 0 0}@media(max-width:640px){.cases-section,.success-section{padding-top:55px;padding-bottom:55px}.case-list{grid-template-columns:1fr}.case-list article+article{border-left:0;border-top:1px solid var(--editor-line)}.case-list h3{margin-top:16px}.case-list strong{margin-top:20px}.cases-action{width:100%;justify-content:space-between}}
+
+/* Consultation readability: keep supporting details below the answer. */
+html[data-theme] .sea-message.assistant .bubble-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+html[data-theme] .sea-message.assistant .bubble-row>p{max-width:100%;font-size:clamp(16px,1.15vw,18px);line-height:1.75;padding:20px 24px}
+html[data-theme] .sea-message .bubble-meta{flex-direction:row;align-items:center;gap:14px;max-width:none;font-size:14px;color:var(--editor-muted)}
+html[data-theme] .sea-message .bubble-meta button{min-height:44px;padding:4px 8px!important;font-size:14px!important}
+html[data-theme] .message-name>span{font-size:13px;font-weight:400;background:transparent}
+html[data-theme] .sea-message.user .bubble-row{flex-wrap:wrap}
+html[data-theme] .sea-message.user p{font-size:clamp(16px,1.15vw,18px);line-height:1.7}
+.journey-progress{height:6px;background:var(--editor-line);border-radius:9px;overflow:hidden;margin:18px 0 24px}
+.journey-progress>span{display:block;height:100%;background:var(--accent);transition:width .25s ease}
+html[data-theme] .journey-steps li.done>span{border-color:var(--accent);color:var(--accent)}
+html[data-theme] .journey-intro,html[data-theme] .journey-steps small{font-size:15px;line-height:1.7}
+html[data-theme] .journey-steps strong{font-size:17px}
+@media(max-width:640px){
+ html[data-theme] .chat-top{flex-wrap:wrap;padding:18px 16px}
+ html[data-theme] .chat-top .icon-button{min-width:44px;min-height:44px}
+ html[data-theme] .sea-message.assistant .bubble-row{padding-left:0}
+ html[data-theme] .sea-message.assistant .bubble-row>p,html[data-theme] .sea-message.user p{font-size:17px!important;padding:16px 18px;line-height:1.75}
+ html[data-theme] .sea-message.followup-bubble{padding-left:0}
+ html[data-theme] .chat-stream{padding:18px 14px}
+ html[data-theme] .composer-note{font-size:13px;line-height:1.6;align-items:flex-start}
+ html[data-theme] .sea-composer textarea{font-size:17px;line-height:1.6}
+ html[data-theme] .starter-grid button,html[data-theme] .nbq-panel button{min-height:48px;font-size:16px!important;white-space:normal}
+ html[data-theme] .journey-intro{font-size:15px!important}
+ html[data-theme] .journey-card{padding:24px 20px}
+}
+@media(prefers-reduced-motion:reduce){.journey-progress>span{transition:none}}
