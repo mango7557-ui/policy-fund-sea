@@ -98,7 +98,8 @@ if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCon
 }
 
 # Keep the process cwd at site so existing document and training stores remain authoritative.
-$arguments = @('--env-file=.env.local', $next, 'start', $release, '-H', '127.0.0.1', '-p', [string]$Port)
+$integrationArgs = if (Test-Path -LiteralPath '.env.integrations.local') { @('--env-file=.env.integrations.local') } else { @() }
+$arguments = @('--env-file=.env.local') + $integrationArgs + @($next, 'start', $release, '-H', '127.0.0.1', '-p', [string]$Port)
 if ($Action -eq 'Serve') {
     & $node @arguments
     exit $LASTEXITCODE

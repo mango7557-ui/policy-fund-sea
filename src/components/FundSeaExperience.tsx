@@ -1225,7 +1225,7 @@ export default function FundSeaExperience() {
           <QuestionLibrary onAsk={send} />
           <FundingNeeds onChange={plan=>setAnswers(previous=>({...previous,fundingPlan:plan||undefined}))} />
           <details className="document-tools"><summary>경영지원 가이드 · 분야별로 질문하기</summary>
-            <div className="document-tool-body"><p>프라임경영기술의 2027년 경영지원서비스 브로셔와 가이드북에서 상담 주제를 골랐습니다. 질문을 선택하면 정책이 상담과 보고서에 답변이 이어집니다.</p>
+            <div className="document-tool-body"><p>프라임경영기술의 2027년 경영지원서비스 가이드북 14개 분야에서 상담 주제를 골랐습니다. 질문을 선택하면 정책이 상담과 보고서에 답변이 이어집니다.</p>
             <div className="question-results">{guide.map(item => <button type="button" key={item.topic} disabled={busy} onClick={() => { openConsultation(false); void send(item.question); }}><span>{item.topic} · 가이드북 {item.pages}쪽</span>{item.question}</button>)}</div></div>
           </details>
           <details className="document-tools"><summary>공고 확인 기준</summary><div className="document-tool-body"><p>신청 전 기관의 공식 공고와 첨부 지침에서 대상 업종·지역, 접수기간, 금리·보증료, 중복수혜 제한을 확인하세요. 예산 소진형 사업은 현재 접수 여부를 별도로 확인해야 합니다.</p><p>가이드북에 소개된 2027년 사업은 탐색용 참고자료입니다. 실시간 공고 자동수집과 담당자 검증을 거친 상품 추천은 준비 중입니다.</p></div></details>

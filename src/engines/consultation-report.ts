@@ -1,6 +1,7 @@
 import { profileFields, CompanyProfile } from "./company-profile";
 import { fieldsFor } from "./business-branches";
 import { calculateFundingNeeds } from "./funding-needs";
+import { assessGrowth } from "./growth-diagnosis";
 import { Answers, DIAGNOSIS_QUESTIONS, freeDiagnosis } from "./document-advisor";
 
 export type ReportMessage = { role: "user" | "assistant"; text: string; time: string; source?: string };
@@ -25,7 +26,7 @@ export function createConsultationReport(answers: Answers, messages: ReportMessa
     profile: answers.profile ? {...answers.profile} : undefined as CompanyProfile | undefined,
     facts: [...facts, ...profileFields(answers.profile || {}).filter(f => answers.profile?.[f.key]).map(f => ({question:f.label, answer:answers.profile![f.key]!}))],
     branchInputs: { ...answers.branch },
-    fundingPlan: answers.fundingPlan ? { ...answers.fundingPlan,values:{...answers.fundingPlan.values},result:calculateFundingNeeds(answers.fundingPlan.values) } : undefined,
+    fundingPlan: answers.fundingPlan ? { ...answers.fundingPlan, growth:{...answers.fundingPlan.growth},repayment:answers.fundingPlan.repayment?{...answers.fundingPlan.repayment}:undefined,values:{...answers.fundingPlan.values},result:calculateFundingNeeds(answers.fundingPlan.values),assessment:assessGrowth(answers.fundingPlan.business,answers.fundingPlan.growth,answers.fundingPlan.repayment,calculateFundingNeeds(answers.fundingPlan.values).external) } : undefined,
     trace: { rulesVersion:"bareun-fdss-2026-11-29", sourceDate:diagnosis.referenceDate, evidenceStatus:"고객 입력 · 증빙 미검증", modelSources:[...new Set(messages.filter(m=>m.role==="assistant"&&m.source).map(m=>m.source!))], expertStatus:"미검토" },
     diagnosis,
     messages: messages.map(({ role, text, time, source }) => ({ role, text, time, source })),

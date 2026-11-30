@@ -1,3 +1,5 @@
+import { assessGrowth } from "./growth-diagnosis";
+import { calculateFundingNeeds } from "./funding-needs";
 import { CompanyProfile, profileAssessment } from "./company-profile";
 import type { FundingPlan } from "./funding-needs";
 import { diagnoseBranch, BranchAnswers } from "./business-branches";
@@ -194,12 +196,23 @@ export function freeDiagnosis(answers: Answers) {
   const blocked = answers.tax === "active" || answers.overdue === "active" || answers.operation === "closed" || answers.operation === "dormant" || answers.industry === "excluded";
   const profile = answers.profile || {};
   const assessment = profileAssessment(profile);
+  if (answers.fundingPlan) {
+    try {
+      const plan = answers.fundingPlan;
+      const growth = assessGrowth(plan.business, plan.growth, plan.repayment, calculateFundingNeeds(plan.values).external);
+      assessment.notes.push(...growth.warnings);
+      if (growth.status.startsWith("추천 보류")) assessment.hold = true;
+    } catch { assessment.hold = true; assessment.notes.push("자금계획의 금액·단위를 다시 확인해야 합니다."); }
+  }
   const sector = /영농|농업회사/.test(profile.form || "") ? "농업·농식품" : /영어조합|어업회사/.test(profile.form || "") ? "어업·수산" : undefined;
   const branchInputs = { ...answers.branch, businessType: sector || answers.branch?.businessType };
-  const initialBranch = diagnoseBranch({ ...branchInputs, recovery: answers.finance === "weak" ? "지속적 영업적자" : answers.branch?.recovery }, blocked || answers.credit === "review");
+  const developmentLoss = ["기술창업", "투자지향 스타트업"].includes(branchInputs.businessType || "") && answers.branch?.recovery === "개발·R&D 투자에 따른 초기 적자";
+  const financialWeakness = answers.finance === "weak" && !developmentLoss;
+  if (developmentLoss) assessment.notes.push("개발·R&D 목적의 초기 적자는 일반 영업부실과 구분합니다. 개발비 집행 근거와 런웨이·후속조달 계획을 확인해야 합니다.");
+  const initialBranch = diagnoseBranch({ ...branchInputs, recovery: financialWeakness ? "지속적 영업적자" : answers.branch?.recovery }, blocked || answers.credit === "review");
   const branch = assessment.hold ? { stage: "신청주체·증빙 전문가 확인", hold: true, expert: true, routes: [] as string[], missing: initialBranch?.missing || [],
-    reason: assessment.notes.join(" "), action: "등록·회계 자료를 확인한 뒤 다시 진단하세요.", notice: "사용자 입력 기준 사전 검토", source: "추가설계서 v5.3·v5.4" } : initialBranch;
-  const structure = answers.finance === "weak" || Boolean(branch?.hold);
+    reason: assessment.notes.join(" "), action: "등록·회계 자료를 확인한 뒤 다시 진단하세요.", notice: "사용자 입력 기준 사전 검토", source: "추가설계서 v4.2·v5.3·v5.4" } : initialBranch;
+  const structure = financialWeakness || Boolean(branch?.hold);
   const exceptional = answers.tax === "exception" || answers.overdue === "cleared" || answers.credit === "review" || answers.ceo === "review" || answers.related === "yes" || answers.entity === "prestartup" || answers.documents === "missing";
   const status = blocked ? "현재 곤란" : missing.length || exceptional || structure ? "추가 확인" : "검토 가능";
   const reasons: string[] = [...assessment.notes];
@@ -207,7 +220,7 @@ export function freeDiagnosis(answers: Answers) {
   if (answers.tax === "exception") reasons.push("분납·유예·완납예정은 즉시 종결하지 않고 기관별 예외요건을 확인합니다.");
   if (answers.ceo === "review") reasons.push("공동·가족경영 관계와 실제 경영 참여 방식을 추가 확인합니다.");
   if (answers.related === "yes") reasons.push("다른 사업체 채무는 대상기업 부채에 단순 합산하지 않고 사업체·기관별로 분리합니다.");
-  if (answers.finance === "weak" || initialBranch?.hold) reasons.push("자본잠식·영업적자 등 재무취약 상태는 신규 차입금액 제시보다 현금흐름·구조개선 검토를 우선합니다.");
+  if (financialWeakness || initialBranch?.hold) reasons.push("자본잠식·영업적자 등 재무취약 상태는 신규 차입금액 제시보다 현금흐름·구조개선 검토를 우선합니다.");
   if (answers.documents === "missing") reasons.push("자동조회 장애·자료 누락은 진단 중단 대신 누락 자료만 대체 제출합니다.");
   if (!reasons.length) reasons.push(missing.length ? "아직 확인하지 않은 핵심 정보가 있습니다." : "응답 기준 기본 제한요인이 확인되지 않았습니다. 증빙·최신 공고 검증은 별도로 필요합니다.");
   const direction = blocked || structure ? "제한요인 해소·재기 또는 구조개선 경로 검토" : answers.purpose === "facility" ? "시설자금 방향 — 투자견적·자기자금·설치 주소 확인" : answers.purpose === "refinance" ? "대환 전용 공고 여부와 기존 대출 조건 확인" : "운전자금 방향 — 업종·규모·금융잔액 확인";

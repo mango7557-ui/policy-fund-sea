@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { PartnerConsultations } from "./PartnerConsultations";
 import { MemberFollowups } from "./MemberFollowups";
 import { ReportReview } from "./ReportReview";
+import { compareReports } from "../engines/report-changes";
 import type { User } from "@supabase/supabase-js";
 import { memberClient as client } from "../member-client";
 import type { ConsultationReport } from "../engines/consultation-report";
@@ -88,9 +89,8 @@ export function MemberReports({ report, onOpen }: { report: ConsultationReport |
         <ReportReview key={"reviews-" + user.id + (report?.id||"")} user={user.id} report={report}/>
         {earlier && report && <section><h3>지난 진단과 비교</h3>
           <p>{earlier.profile?.period || earlier.createdAt.slice(0,10)} → {currentProfile?.period || report.createdAt.slice(0,10)}</p>
-          <p>진단 상태 · {earlier.diagnosis.status} → {report.diagnosis.status}</p>
-          {[["sales","매출"],["debt","차입 잔액"],["guarantee","보증 잔액"]].map(([key,label]) =>
-            <p key={key}>{label} · {earlier.profile?.[key] ? earlier.profile[key] + "만원" : "미입력"} → {currentProfile?.[key] ? currentProfile[key] + "만원" : "미입력"}</p>)}
+          {compareReports(earlier,report).map(change=><div key={change.label}><p>{change.label} · {change.before} → {change.after}</p><small>{change.note}</small></div>)}
+          {!compareReports(earlier,report).length&&<p>비교한 매출·차입·보증·진단 상태에 변경이 없습니다.</p>}
         </section>}
         <ul>{rows.map(row => <li key={row.id}><button type="button" onClick={() => { onOpen(row.report); panel.current?.close(); }}>{row.title} · {new Date(row.created_at).toLocaleString("ko-KR")}</button><button disabled={busy} type="button" onClick={() => {
           if (window.confirm("이 보고서를 보관함에서 삭제할까요?")) void run(async () => {

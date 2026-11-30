@@ -3,6 +3,7 @@ import { MemberReports } from "./MemberReports";
 import { useEffect, useRef, useState } from "react";
 import { Answers } from "../engines/document-advisor";
 import { createConsultationReport, ConsultationReport as Report, ReportMessage, reportText } from "../engines/consultation-report";
+import { growthFields } from "../engines/growth-diagnosis";
 import { fieldsFor } from "../engines/business-branches";
 
 export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
@@ -39,6 +40,7 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
           <h3>추가로 확인할 사항</h3><ul>{[...report.diagnosis.missing, ...(report.diagnosis.branch?.missing || [])].map((r, i) => <li key={i}>{r}</li>)}</ul>
           <h3>다음 행동</h3><p>{report.diagnosis.action}</p>
           {report.fundingPlan&&<section><h3>3년 자금수요 계획</h3><p>총 수요 {report.fundingPlan.result.total.toLocaleString("ko-KR")}만원 · 내부·확정 자금 {report.fundingPlan.result.available.toLocaleString("ko-KR")}만원 · 외부조달 필요액 {report.fundingPlan.result.external.toLocaleString("ko-KR")}만원</p><p>고객의 계획값으로 계산한 수요이며 실제 승인 한도가 아닙니다. 계산일 {report.fundingPlan.calculatedAt.slice(0,10)}</p><p>사업화 단계 · {report.fundingPlan.stage||"미입력"} / 증빙 · {report.fundingPlan.evidence==="available"?"보유한다고 입력함 · 검증 필요":"자료 확인 필요"}</p></section>}
+          {report.fundingPlan?.assessment && <section><h3>성장·사업화 및 상환계획</h3><p>{report.fundingPlan.assessment.status} · {report.fundingPlan.assessment.confidence}</p><dl>{growthFields.filter(f=>report.fundingPlan?.growth?.[f.key]).map(f=><div key={f.key}><dt>{f.label}</dt><dd>{report.fundingPlan!.growth![f.key]}</dd></div>)}</dl>{report.fundingPlan.assessment.warnings.map(w=><p key={w}>{w}</p>)}{report.fundingPlan.assessment.cashSurplus!==null && <p>연간 상환 후 현금흐름: {report.fundingPlan.assessment.cashSurplus.toLocaleString('ko-KR')}만원</p>}<p>추가 확인: {report.fundingPlan.assessment.missing.join(' · ') || '입력 항목 외에 증빙 대조가 필요합니다.'}</p><p>{report.fundingPlan.assessment.note}</p></section>}
           {report.diagnosis.branch && <><ul>{report.diagnosis.branch.routes.map(r => <li key={r}>{r}</li>)}</ul><p>{report.diagnosis.branch.notice}</p></>}
           <h3>상담 기록</h3>{report.messages.map((m,i) => <section key={i}><strong>{m.role === "user" ? "대표님" : "정책이"} · {m.time}</strong><p>{m.text}</p>{m.source && <small>출처 · {m.source}</small>}</section>)}
           <p>자료 기준 · {report.diagnosis.referenceDate} / {report.diagnosis.source}</p>
