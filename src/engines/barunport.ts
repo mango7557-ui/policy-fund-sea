@@ -1,4 +1,5 @@
 import { DIAGNOSIS_QUESTIONS, type AnswerKey, type Answers, type freeDiagnosis } from "./document-advisor";
+import institutionCriteria from "../data/v9-institution-criteria.json";
 
 type ReportRow = { label: string; value: string };
 type ReportSection = { title: string; text?: string; rows?: ReportRow[]; items?: string[] };
@@ -51,12 +52,7 @@ export function createBarunPort(answers: Answers, diagnosis: ReturnType<typeof f
       { title: "기업 기본현황", rows: overview },
       { title: "바른포트 종합진단", text: "9개 영역의 상담 입력과 확인 상태입니다. 자체 종합지수·영역별 점수는 산정 전입니다.", rows: domains, items: diagnosis.reasons },
       { title: "외부 신용정보와 바른포트의 구분", text: "바른포트는 바른자금의 기업자금 진단 리포트입니다. 자체 진단은 입력된 기업정보를 FDSS 기준으로 해석합니다. 외부 신용등급과 대표자 신용정보는 별도 자료이며, 이번 보고서에서 조회하거나 평가하지 않았습니다." },
-      { title: "기관별 자금조달 적합도", text: "기관별 검토에 필요한 항목입니다. 공고와 증빙을 대조하기 전에는 적합도 점수와 추천 순위를 산정하지 않습니다.", rows: [
-        row("중소벤처기업진흥공단", institutionReview("업종·업력·자금 용도에 해당하는 정책융자 공고 확인")),
-        row("신용보증기금", institutionReview("기존 보증 잔액·거래 현황과 보증 대상 여부 확인")),
-        row("기술보증기금", institutionReview("기술 권리·사업화 실적과 신청 요건 확인")),
-        row("은행 기업금융", institutionReview("상환계획과 기존 차입, 실제 제안 조건 확인")),
-      ] },
+      { title: "기관별 자금조달 적합도", text: "개발 기준 v9.0 86쪽의 기관군별 검토요소입니다. 공고와 증빙 대조 후 상대적 준비도를 검토합니다. 기관 내부 배점이나 승인확률을 뜻하지 않습니다.", rows: institutionCriteria.map(([name,criteria])=>row(name,institutionReview(criteria))) },
       { title: "권고 자금조달 구조", text: "기관별 금액과 조합은 자금수요와 기관 회신을 확인한 뒤 결정합니다.", rows: [
         row("Plan A · 우선 검토", hold ? diagnosis.action : firstRoute),
         row("Plan B · 보완 경로", hold ? "제한 요인을 확인한 뒤 보완 계획을 다시 검토하세요." : "미충족 금액이 생기면 기존 차입과 보증 잔액을 반영해 보완 경로를 검토하세요."),
@@ -70,6 +66,14 @@ export function createBarunPort(answers: Answers, diagnosis: ReturnType<typeof f
         row("부결", "기관이 안내한 사유와 재신청 조건을 확인하고, 복잡한 사안은 전문가에게 검토를 요청하세요."),
       ] },
       { title: "최종 의견", text: direction, items: [...new Set([diagnosis.action, ...(diagnosis.branch?.missing || []), ...diagnosis.missing])] },
+      { title: "진행 결과와 사후 확인", text: "개발 기준 v9.0 · 88~90쪽. 결과와 만족도는 각각 확인합니다.", rows: [
+        row("발행 2~4주 후", "신청 여부·진행 단계·필요한 추가자료를 확인하세요."),
+        row("발행 30~60일 후", "기관명·신청액·승인액·금리·소요기간·부결사유를 기록하세요."),
+        row("일부승인", "확정 조달액을 제외한 부족액을 다시 계산하고 보완 경로를 검토하세요."),
+        row("예산소진", "기업 적격 여부와 구분해 같은 목적의 타기관·지자체·보증·은행을 확인하세요."),
+        row("선별 후속상담", "불만·부결·복합사례·미응답이면 전문가의 후속 확인을 요청하세요."),
+        row("다음 자금계획", "만기·매출·고용·시설투자·수주·신용 변화가 생기면 재진단하세요."),
+      ] },
     ],
   };
 }

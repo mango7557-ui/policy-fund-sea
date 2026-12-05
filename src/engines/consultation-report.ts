@@ -2,6 +2,7 @@ import { profileFields, CompanyProfile } from "./company-profile";
 import { fieldsFor } from "./business-branches";
 import { calculateFundingNeeds } from "./funding-needs";
 import { assessGrowth } from "./growth-diagnosis";
+import { redesignFunding, type FundingOutcome } from "./funding-outcome";
 import { Answers, DIAGNOSIS_QUESTIONS, freeDiagnosis } from "./document-advisor";
 import { createBarunPort, type BarunPort } from "./barunport";
 
@@ -24,6 +25,7 @@ export function createConsultationReport(answers: Answers, messages: ReportMessa
     id: reportId(),
     createdAt: new Date().toISOString(),
     title: "바른포트 기업자금 진단 리포트",
+    outcome: undefined as FundingOutcome | undefined,
     barunPort: createBarunPort(answers, diagnosis),
     profile: answers.profile ? {...answers.profile} : undefined as CompanyProfile | undefined,
     facts: [...facts, ...profileFields(answers.profile || {}).filter(f => answers.profile?.[f.key]).map(f => ({question:f.label, answer:answers.profile![f.key]!}))],
@@ -52,5 +54,6 @@ export function reportText(report: ConsultationReport) {
     ...(report.fundingPlan ? ["3년 자금수요 · 고객 계획 기준",JSON.stringify(report.fundingPlan,null,2),"외부조달 필요액은 승인 한도가 아닙니다."] : []),
     "다음 행동", d.action, ...(d.branch ? [d.branch.reason, ...d.branch.routes, d.branch.notice] : []),
     "상담 기록", ...report.messages.map(m => (m.role === "user" ? "대표님" : "정책이") + " · " + m.text + (m.source ? "\n출처 · " + m.source : "")),
+    ...(report.outcome ? ["진행 결과", report.outcome.state, report.outcome.institution, "부족액 "+redesignFunding(report.outcome).gap+"만원", redesignFunding(report.outcome).action, "고객 만족도 "+report.outcome.satisfaction, report.outcome.reason] : []),
   ].join("\n\n");
 }

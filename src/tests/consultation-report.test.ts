@@ -17,9 +17,9 @@ it("renders the eight BarunPort sections using the company's own inputs in the s
   const answers = { purpose: "facility", profile: { tradeName: "테스트 사업장", sector: "제조", employees: "5", fundingRequest: "7,500", fundingDate: "장비 납품 전" } };
   const report = createConsultationReport(answers, []);
   answers.profile.fundingRequest = "1";
-  expect(report.barunPort.sections).toHaveLength(8);
+  expect(report.barunPort.sections).toHaveLength(9);
   expect(report.barunPort.sections[1].rows).toHaveLength(9);
-  expect(report.barunPort.sections[3].rows).toHaveLength(4);
+  expect(report.barunPort.sections[3].rows).toHaveLength(10);
   expect(report.barunPort.highlights).toContainEqual({label:"필요자금", value:"7,500만원"});
   const text = reportText(report);
   expect(text).toContain("임직원 · 5명");

@@ -63,6 +63,7 @@ export function SiteHeader({ onStart }: { onStart: () => void }) {
           {links.map(([href, title]) => <a key={href} href={href}>{title}</a>)}
         </nav>
         <div className="bf-header-actions">
+          <a className="bf-ebook-link" href="./ebook.html">경영지원 E-북</a>
           <ThemeToggle />
           <button className="bf-header-start" onClick={() => { setOpen(false); onStart(); }}>무료 진단 <ArrowRight size={15} aria-hidden="true" /></button>
           <button className="bf-menu-toggle" type="button" ref={toggle}

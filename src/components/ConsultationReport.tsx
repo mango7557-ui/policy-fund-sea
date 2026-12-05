@@ -5,6 +5,7 @@ import { Answers } from "../engines/document-advisor";
 import { createConsultationReport, ConsultationReport as Report, ReportMessage, reportText } from "../engines/consultation-report";
 import { growthFields } from "../engines/growth-diagnosis";
 import { fieldsFor } from "../engines/business-branches";
+import { outcomeStates, redesignFunding, type FundingOutcome } from "../engines/funding-outcome";
 
 export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
   const [report, setReport] = useState<Report | null>(null);
@@ -28,6 +29,22 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
       {report && <>
         <MemberReports report={report} onOpen={setReport} /><div className="report-actions"><button type="button" disabled={busy} onClick={() => { if (window.confirm("지금 열린 상담을 마치고 이 보고서의 기업·사업장 정보로 새 진단을 시작할까요?")) { dialog.current?.close(); onRecheck(report); } }}>이 기업 다시 진단</button><button type="button" onClick={() => window.print()}>인쇄 · PDF 저장</button><button type="button" onClick={download}>보고서 내려받기</button><button type="button" onClick={() => dialog.current?.close()}>닫기</button></div>
         <article>
+          <details className="report-actions"><summary>신청 결과 기록 · 대안 재점검</summary><form key={report.id} onSubmit={e=>{
+            e.preventDefault();
+            const f=new FormData(e.currentTarget);
+            const outcome:FundingOutcome={state:String(f.get("state")) as FundingOutcome["state"],institution:String(f.get("institution")),target:Number(f.get("target")),approved:Number(f.get("approved")),reason:String(f.get("reason")),satisfaction:String(f.get("satisfaction")),recordedAt:new Date().toISOString()};
+            redesignFunding(outcome);
+            setReport({...report,id:crypto.randomUUID(),createdAt:new Date().toISOString(),outcome});
+          }}>
+            <label>진행 상태<select name="state" defaultValue={report.outcome?.state}>{outcomeStates.map(s=><option key={s}>{s}</option>)}</select></label>
+            <label>기관<input name="institution" maxLength={100} required defaultValue={report.outcome?.institution}/></label>
+            <label>목표금액 (만원)<input type="number" name="target" min="0" max="1000000000" required defaultValue={report.outcome?.target}/></label>
+            <label>이번 기관 승인액 (만원)<input type="number" name="approved" min="0" max="1000000000" required defaultValue={report.outcome?.approved??0}/></label>
+            <label>기관 안내 사유·요청자료<input name="reason" maxLength={1000} defaultValue={report.outcome?.reason}/></label>
+            <label>서비스 만족도<select name="satisfaction" defaultValue={report.outcome?.satisfaction||"미응답"}>{["미응답","만족","보통","불만"].map(s=><option key={s}>{s}</option>)}</select></label>
+            <p>결과를 반영한 새 보고서 사본을 만듭니다. 회원 보관함의 ‘현재 보고서 보관’으로 저장하세요.</p><button type="submit">결과 반영하고 부족액 계산</button>
+          </form></details>
+          {report.outcome && <section><h3>기관 진행 결과</h3><p>{report.outcome.institution} · {report.outcome.state}</p><p>목표 {report.outcome.target.toLocaleString()}만원 · 확인 승인액 {redesignFunding(report.outcome).confirmed.toLocaleString()}만원 · 부족액 {redesignFunding(report.outcome).gap.toLocaleString()}만원</p><p>{redesignFunding(report.outcome).action}</p><p>사유 · {report.outcome.reason||"미입력"} / 만족도 · {report.outcome.satisfaction}</p>{redesignFunding(report.outcome).expertReview&&<p>전문가 후속 확인이 필요합니다.</p>}<p>이 계산은 이번 기관의 입력 결과만 반영합니다. 다른 확정자금과 상환부담을 함께 확인하세요.</p></section>}
           <p>{report.barunPort ? "바른자금 · BARUN PORT" : "바른자금 · 사전 상담 보고서"}</p>
           <h2 id="consultation-report-title">{report.title}</h2>
           <p>{new Date(report.createdAt).toLocaleString("ko-KR")}</p>

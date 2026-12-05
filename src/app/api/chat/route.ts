@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { checkedChatStream } from "../../../server/checked-chat-stream";
 import { guidedReply } from "../../../engines/guided-conversation";
 import { matchTraining, parseTrainingStore, trainingPrompt, TrainingEntry } from "../../../engines/training";
 import { readTraining } from "../../../server/training-store";
@@ -199,11 +200,10 @@ async function callOllamaChat(params: {
       }),
       signal: controller.signal,
     });
-    clearTimeout(timeout);
-
-    if (!res.ok) return null;
-    if (params.stream && res.body) return new Response(res.body, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Chat-Model": model } });
+    if (!res.ok) { clearTimeout(timeout); return null; }
+    if (params.stream && res.body) return new Response(checkedChatStream(res.body, cleanHumanSpeech, () => { clearTimeout(timeout); controller.abort(); }), { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Chat-Model": model } });
     const data = await res.json();
+    clearTimeout(timeout);
     const content = String(data?.message?.content ?? "").trim();
     return content || null;
   } catch {

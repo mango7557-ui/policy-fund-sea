@@ -42,6 +42,8 @@
 }
 .bf-desktop-nav a:hover, .bf-mobile-nav a:hover { color: var(--accent); }
 .bf-header-actions { gap: 10px; margin-inline-start: auto; }
+.bf-ebook-link { display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--editor-line);border-radius:8px;color:var(--editor-ink);font-size:14px;font-weight:650;white-space:nowrap; }
+@media(max-width:420px){.bf-header-actions{flex-wrap:wrap}.bf-ebook-link{padding:6px;font-size:13px}}
 .bf-header-start, .bf-menu-toggle, .bf-intro-actions button, .bf-intro-actions a, .bf-topic-submit {
   display: inline-flex;
   align-items: center;
