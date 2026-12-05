@@ -50,7 +50,7 @@ export function createBarunPort(answers: Answers, diagnosis: ReturnType<typeof f
     highlights: [row("종합판정", diagnosis.status), row("필요자금", requested), row("우선 검토 방향", direction)],
     sections: [
       { title: "기업 기본현황", rows: overview },
-      { title: "바른포트 종합진단", text: "9개 영역의 상담 입력과 확인 상태입니다. 자체 종합지수·영역별 점수는 산정 전입니다.", rows: domains, items: diagnosis.reasons },
+      { title: "바른포트 종합진단", text: "9개 영역의 상담 입력과 확인 상태입니다. 영역점수를 입력한 경우 별도 점수 표의 근거와 자료 기준일을 함께 확인하세요.", rows: domains, items: diagnosis.reasons },
       { title: "외부 신용정보와 바른포트의 구분", text: "바른포트는 바른자금의 기업자금 진단 리포트입니다. 자체 진단은 입력된 기업정보를 FDSS 기준으로 해석합니다. 외부 신용등급과 대표자 신용정보는 별도 자료이며, 이번 보고서에서 조회하거나 평가하지 않았습니다." },
       { title: "기관별 자금조달 적합도", text: "개발 기준 v9.0 86쪽의 기관군별 검토요소입니다. 공고와 증빙 대조 후 상대적 준비도를 검토합니다. 기관 내부 배점이나 승인확률을 뜻하지 않습니다.", rows: institutionCriteria.map(([name,criteria])=>row(name,institutionReview(criteria))) },
       { title: "권고 자금조달 구조", text: "기관별 금액과 조합은 자금수요와 기관 회신을 확인한 뒤 결정합니다.", rows: [

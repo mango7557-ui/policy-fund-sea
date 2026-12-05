@@ -1,5 +1,6 @@
 export const outcomeStates = ["미신청", "신청/심사중", "추가서류", "일부승인", "승인", "부결", "예산소진", "철회"] as const;
 export type FundingOutcome = {
+  id?:string;
   state: typeof outcomeStates[number]; institution: string; target: number; approved: number;
   reason: string; satisfaction: string; recordedAt: string;
 };

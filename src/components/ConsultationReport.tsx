@@ -6,9 +6,14 @@ import { createConsultationReport, ConsultationReport as Report, ReportMessage, 
 import { growthFields } from "../engines/growth-diagnosis";
 import { fieldsFor } from "../engines/business-branches";
 import { outcomeStates, redesignFunding, type FundingOutcome } from "../engines/funding-outcome";
+import {compareFunding} from "../engines/funding-combinations";
+import {FundingStrategyEditor} from "./FundingStrategyEditor";
+import {BarunScoreEditor} from "./BarunScoreEditor";
+import {calculateBarunScore} from "../engines/barun-score";
 
 export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
   const [report, setReport] = useState<Report | null>(null);
+  const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"));
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (report) dialog.current?.showModal(); }, [report]);
   function download() {
@@ -29,12 +34,16 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
       {report && <>
         <MemberReports report={report} onOpen={setReport} /><div className="report-actions"><button type="button" disabled={busy} onClick={() => { if (window.confirm("지금 열린 상담을 마치고 이 보고서의 기업·사업장 정보로 새 진단을 시작할까요?")) { dialog.current?.close(); onRecheck(report); } }}>이 기업 다시 진단</button><button type="button" onClick={() => window.print()}>인쇄 · PDF 저장</button><button type="button" onClick={download}>보고서 내려받기</button><button type="button" onClick={() => dialog.current?.close()}>닫기</button></div>
         <article>
+          <BarunScoreEditor key={"score-"+report.id} initial={report.score} hold={report.diagnosis.structure||report.diagnosis.status==="현재 곤란"} onSave={score=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),score})}/>
+          {report.score&&<section><h3>바른포트 입력 영역점수</h3><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").points}점 / 확인 영역 배점 {calculateBarunScore(report.score,false).available}점 · 전체 100점 기준</p><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").status}</p><p>{report.score.evidence} · 자료 기준일 {report.score.asOf}</p><p>{calculateBarunScore(report.score,false).note}</p></section>}
+          <FundingStrategyEditor key={report.id} initial={report.strategy} blocked={recommendationHold} onSave={strategy=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),strategy})}/>
+          {report.strategy&&!recommendationHold&&<section><h3>입력 후보별 자금 비교</h3>{compareFunding(report.strategy).map((r,i)=><div key={i}><h4>비교안 {i+1}</h4><p>{r.allocations.map(a=>a.institution+" "+a.amount.toLocaleString("ko-KR",{maximumFractionDigits:2})+"만원").join(" + ")}</p><p>부족액 {r.gap.toFixed(2)}만원 · 보수적 총비용 {r.cost.toFixed(2)}만원 · 초기 월 상환부담 {r.monthly.toFixed(2)}만원</p></div>)}{!compareFunding(report.strategy).length&&<p>검토 가능한 후보가 없습니다. 예산·접수상태·상환여력을 다시 확인하세요.</p>}<p>계산에 사용한 입력 후보의 조건입니다.</p><ul>{report.strategy.candidates.map(c=><li key={c.id}>{c.institution} · {c.source} · {c.checkedOn} · {c.available?"비교 포함":"비교 제외"}</li>)}</ul></section>}
           <details className="report-actions"><summary>신청 결과 기록 · 대안 재점검</summary><form key={report.id} onSubmit={e=>{
             e.preventDefault();
             const f=new FormData(e.currentTarget);
-            const outcome:FundingOutcome={state:String(f.get("state")) as FundingOutcome["state"],institution:String(f.get("institution")),target:Number(f.get("target")),approved:Number(f.get("approved")),reason:String(f.get("reason")),satisfaction:String(f.get("satisfaction")),recordedAt:new Date().toISOString()};
+            const outcome:FundingOutcome={id:crypto.randomUUID(),state:String(f.get("state")) as FundingOutcome["state"],institution:String(f.get("institution")),target:Number(f.get("target")),approved:Number(f.get("approved")),reason:String(f.get("reason")),satisfaction:String(f.get("satisfaction")),recordedAt:new Date().toISOString()};
             redesignFunding(outcome);
-            setReport({...report,id:crypto.randomUUID(),createdAt:new Date().toISOString(),outcome});
+            setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),outcome});
           }}>
             <label>진행 상태<select name="state" defaultValue={report.outcome?.state}>{outcomeStates.map(s=><option key={s}>{s}</option>)}</select></label>
             <label>기관<input name="institution" maxLength={100} required defaultValue={report.outcome?.institution}/></label>

@@ -4,6 +4,7 @@ import { memberClient as db } from "../member-client";
 import { koreaDate, threeMonthsLater } from "../engines/notices";
 import type { ConsultationReport } from "../engines/consultation-report";
 import { NoticeBoard, NoticeOperations } from "./NoticeBoard";
+import { OutcomeFollowups } from "./OutcomeFollowups";
 
 type Followup={id:string;title:string;due_on:string;state:"pending"|"done";note:string};
 export function MemberFollowups({user,report}:{user:string;report:ConsultationReport|null}){
@@ -20,7 +21,7 @@ export function MemberFollowups({user,report}:{user:string;report:ConsultationRe
     });return()=>{active=false;};
   },[user,revision]);
   async function run(action:()=>Promise<void>){setBusy(true);setMessage("");try{await action();setRevision(x=>x+1);}catch{setMessage("저장하지 못했습니다. 로그인 상태와 보고서 보관 여부를 확인해 주세요.");}finally{setBusy(false);}}
-  return <><details className="document-tools"><summary>재진단 일정 · 맞춤공고</summary><div className="document-tool-body">
+  return <><OutcomeFollowups user={user}/><details className="document-tools"><summary>재진단 일정 · 맞춤공고</summary><div className="document-tool-body">
     <p>재진단과 자료 준비 일정을 보관합니다. 이메일·문자 자동발송은 아직 연결하지 않았으며 이 보관함에서 확인할 수 있어요.</p>
     <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run(async()=>{
       const {error}=await db.from("bareunfund_followups").insert({user_id:user,report_id:null,title:String(f.get("title")),due_on:String(f.get("due_on")),note:String(f.get("note"))});if(error)throw error;setMessage("일정을 저장했습니다.");

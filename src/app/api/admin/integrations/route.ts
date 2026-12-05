@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {operationsReadiness} from "../../../../server/operations-readiness";
 import { authorized, integrationStatus, previewNotices, businessNumber, businessStatus } from '../../../../server/government-apis';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -7,7 +8,7 @@ let busy=false;
 let lastRequest=0;
 export async function GET(req:NextRequest) {
   if(!authorized(req.headers.get('authorization'))) return reply({error:'관리자 인증이 필요합니다.'},401);
-  return reply({providers:integrationStatus()});
+  return reply({providers:integrationStatus(),services:operationsReadiness()});
 }
 export async function POST(req:NextRequest) {
   if(!authorized(req.headers.get('authorization'))) return reply({error:'관리자 인증이 필요합니다.'},401);
