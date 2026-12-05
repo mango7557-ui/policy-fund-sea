@@ -3,9 +3,10 @@ import { fieldsFor } from "./business-branches";
 import { calculateFundingNeeds } from "./funding-needs";
 import { assessGrowth } from "./growth-diagnosis";
 import { Answers, DIAGNOSIS_QUESTIONS, freeDiagnosis } from "./document-advisor";
+import { createBarunPort, type BarunPort } from "./barunport";
 
 export type ReportMessage = { role: "user" | "assistant"; text: string; time: string; source?: string };
-export type ConsultationReport = ReturnType<typeof createConsultationReport>;
+export type ConsultationReport = Omit<ReturnType<typeof createConsultationReport>, "barunPort"> & { barunPort?: BarunPort };
 function reportId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 15) | 64;
@@ -22,7 +23,8 @@ export function createConsultationReport(answers: Answers, messages: ReportMessa
   return {
     id: reportId(),
     createdAt: new Date().toISOString(),
-    title: "기업 자금조달 사전 상담 보고서",
+    title: "바른포트 기업자금 진단 리포트",
+    barunPort: createBarunPort(answers, diagnosis),
     profile: answers.profile ? {...answers.profile} : undefined as CompanyProfile | undefined,
     facts: [...facts, ...profileFields(answers.profile || {}).filter(f => answers.profile?.[f.key]).map(f => ({question:f.label, answer:answers.profile![f.key]!}))],
     branchInputs: { ...answers.branch },
@@ -37,9 +39,15 @@ export function reportText(report: ConsultationReport) {
   const d = report.diagnosis;
   return [
     report.title, new Date(report.createdAt).toLocaleString("ko-KR"), report.disclaimer,
-    "진단 요약", d.status, d.direction, "판단 근거", ...d.reasons,
+    ...(report.barunPort ? [
+      ...report.barunPort.highlights.map(r => r.label + " · " + r.value),
+      ...report.barunPort.sections.flatMap((s, i) => [
+        (i + 1) + ". " + s.title, ...(s.text ? [s.text] : []),
+        ...(s.rows || []).map(r => r.label + " · " + r.value), ...(s.items || []),
+      ]),
+    ] : ["진단 요약", d.status, d.direction, "판단 근거", ...d.reasons]),
     "확인한 정보", ...report.facts.map(f => f.question + "\n" + f.answer),
-    "기업 유형별 입력", ...fieldsFor(report.branchInputs).filter(f => report.branchInputs[f.key]).map(f => f.label + " · " + report.branchInputs[f.key]),
+    "기업 유형별 입력", ...fieldsFor(report.branchInputs || {}).filter(f => report.branchInputs?.[f.key]).map(f => f.label + " · " + report.branchInputs[f.key]),
     "추가 확인", ...d.missing, ...(d.branch?.missing || []),
     ...(report.fundingPlan ? ["3년 자금수요 · 고객 계획 기준",JSON.stringify(report.fundingPlan,null,2),"외부조달 필요액은 승인 한도가 아닙니다."] : []),
     "다음 행동", d.action, ...(d.branch ? [d.branch.reason, ...d.branch.routes, d.branch.notice] : []),

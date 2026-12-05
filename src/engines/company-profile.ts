@@ -25,7 +25,8 @@ export function profileFields(p: CompanyProfile): Field[] {
   if (p.audit === "예" && !individual) fields.push({key:"auditReport",label:"최근 감사보고서가 있나요?",options:yesNo});
   if (p.audit === "예" && !individual && p.auditReport === "예") fields.push({key:"auditYear",label:"감사보고서 연도"}, {key:"opinion",label:"보고서에 적힌 감사의견은 무엇인가요?",options:["적정","한정","부적정","의견거절","확인 필요"]}, {key:"continuity",label:"계속기업 불확실성이나 강조사항이 있나요?",options:yesNo});
   fields.push({key:"region",label:"사업장 지역"}, {key:"sector",label:"주요 업종"}, {key:"period",label:"실적 기준기간 (예: 2026년 3분기)"},
-    {key:"sales",label:"기준기간 매출 (만원)"}, {key:"debt",label:"기말 차입 잔액 (만원)"}, {key:"guarantee",label:"기말 보증 잔액 (만원)"});
+    {key:"sales",label:"기준기간 매출 (만원)"}, {key:"debt",label:"기말 차입 잔액 (만원)"}, {key:"guarantee",label:"기말 보증 잔액 (만원)"},
+    {key:"employees",label:"현재 임직원 수 (명)"}, {key:"fundingRequest",label:"이번에 필요한 자금 (만원)"}, {key:"fundingDate",label:"자금이 필요한 시기"});
   return fields;
 }
 export function profileAssessment(p: CompanyProfile) {

@@ -28,17 +28,27 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
       {report && <>
         <MemberReports report={report} onOpen={setReport} /><div className="report-actions"><button type="button" disabled={busy} onClick={() => { if (window.confirm("지금 열린 상담을 마치고 이 보고서의 기업·사업장 정보로 새 진단을 시작할까요?")) { dialog.current?.close(); onRecheck(report); } }}>이 기업 다시 진단</button><button type="button" onClick={() => window.print()}>인쇄 · PDF 저장</button><button type="button" onClick={download}>보고서 내려받기</button><button type="button" onClick={() => dialog.current?.close()}>닫기</button></div>
         <article>
-          <p>바른자금 · 사전 상담 보고서</p>
+          <p>{report.barunPort ? "바른자금 · BARUN PORT" : "바른자금 · 사전 상담 보고서"}</p>
           <h2 id="consultation-report-title">{report.title}</h2>
           <p>{new Date(report.createdAt).toLocaleString("ko-KR")}</p>
           <p>{report.disclaimer}</p>
-          <h3>진단 요약</h3><strong>{report.diagnosis.status}</strong><p>{report.diagnosis.direction}</p>
-          <h3>판단 근거</h3><ul>{report.diagnosis.reasons.map(r => <li key={r}>{r}</li>)}</ul>
+          {report.barunPort ? <>
+            <dl className="barunport-highlights">{report.barunPort.highlights.map(r => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
+            {report.barunPort.sections.map((s, i) => <section className="barunport-section" key={s.title}>
+              <h3>{i + 1}. {s.title}</h3>
+              {s.text && <p>{s.text}</p>}
+              {s.rows && <dl>{s.rows.map(r => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+              {s.items && <ul>{s.items.map(item => <li key={item}>{item}</li>)}</ul>}
+            </section>)}
+          </> : <>
+            <h3>진단 요약</h3><strong>{report.diagnosis.status}</strong><p>{report.diagnosis.direction}</p>
+            <h3>판단 근거</h3><ul>{report.diagnosis.reasons.map(r => <li key={r}>{r}</li>)}</ul>
+          </>}
           <h3>확인한 기업정보</h3>
           {report.facts.length ? <dl>{report.facts.map(f => <div key={f.question}><dt>{f.question}</dt><dd>{f.answer}</dd></div>)}</dl> : <p>아직 확인된 기본 진단 항목이 없습니다.</p>}
-          {Object.keys(report.branchInputs).length > 0 && <dl>{fieldsFor(report.branchInputs).filter(f => report.branchInputs[f.key]).map(f => <div key={f.key}><dt>{f.label}</dt><dd>{report.branchInputs[f.key]}</dd></div>)}</dl>}
-          <h3>추가로 확인할 사항</h3><ul>{[...report.diagnosis.missing, ...(report.diagnosis.branch?.missing || [])].map((r, i) => <li key={i}>{r}</li>)}</ul>
-          <h3>다음 행동</h3><p>{report.diagnosis.action}</p>
+          {Object.keys(report.branchInputs || {}).length > 0 && <dl>{fieldsFor(report.branchInputs).filter(f => report.branchInputs[f.key]).map(f => <div key={f.key}><dt>{f.label}</dt><dd>{report.branchInputs[f.key]}</dd></div>)}</dl>}
+          {!report.barunPort && <><h3>추가로 확인할 사항</h3><ul>{[...report.diagnosis.missing, ...(report.diagnosis.branch?.missing || [])].map((r, i) => <li key={i}>{r}</li>)}</ul>
+          <h3>다음 행동</h3><p>{report.diagnosis.action}</p></>}
           {report.fundingPlan&&<section><h3>3년 자금수요 계획</h3><p>총 수요 {report.fundingPlan.result.total.toLocaleString("ko-KR")}만원 · 내부·확정 자금 {report.fundingPlan.result.available.toLocaleString("ko-KR")}만원 · 외부조달 필요액 {report.fundingPlan.result.external.toLocaleString("ko-KR")}만원</p><p>고객의 계획값으로 계산한 수요이며 실제 승인 한도가 아닙니다. 계산일 {report.fundingPlan.calculatedAt.slice(0,10)}</p><p>사업화 단계 · {report.fundingPlan.stage||"미입력"} / 증빙 · {report.fundingPlan.evidence==="available"?"보유한다고 입력함 · 검증 필요":"자료 확인 필요"}</p></section>}
           {report.fundingPlan?.assessment && <section><h3>성장·사업화 및 상환계획</h3><p>{report.fundingPlan.assessment.status} · {report.fundingPlan.assessment.confidence}</p><dl>{growthFields.filter(f=>report.fundingPlan?.growth?.[f.key]).map(f=><div key={f.key}><dt>{f.label}</dt><dd>{report.fundingPlan!.growth![f.key]}</dd></div>)}</dl>{report.fundingPlan.assessment.warnings.map(w=><p key={w}>{w}</p>)}{report.fundingPlan.assessment.cashSurplus!==null && <p>연간 상환 후 현금흐름: {report.fundingPlan.assessment.cashSurplus.toLocaleString('ko-KR')}만원</p>}<p>추가 확인: {report.fundingPlan.assessment.missing.join(' · ') || '입력 항목 외에 증빙 대조가 필요합니다.'}</p><p>{report.fundingPlan.assessment.note}</p></section>}
           {report.diagnosis.branch && <><ul>{report.diagnosis.branch.routes.map(r => <li key={r}>{r}</li>)}</ul><p>{report.diagnosis.branch.notice}</p></>}

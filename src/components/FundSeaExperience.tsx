@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Waves,
   Plus,
-  MessageCircle,
   ShieldCheck,
   FileText,
   Check,
@@ -45,7 +44,7 @@ import {
   rewardPositiveFeedback,
 } from "../engines/self-learning";
 import { QuestionLibrary, ReportSamples } from "./DocumentTools";
-import { FundingEntry, SiteHeader } from "./HomepageEntry";
+import { FundingEntry, FundingOverview, SiteHeader } from "./HomepageEntry";
 import { FundingNavigator } from "./FundingNavigator";
 import { CompanyProfileFields } from "./CompanyProfileFields";
 import { BusinessBranchFields } from "./BusinessBranchFields";
@@ -672,7 +671,8 @@ export default function FundSeaExperience() {
   const deliverInterview = async (runId: number, message: string, updated: Answers) => {
     let text = interviewReply(updated, answers);
     let source = "바른자금 기본 진단";
-    const shortAnswer = /^(네|예|응|아니요?|아뇨|있어요|없어요|잘 모르겠어요)[.!~\s]*$/.test(message.trim());
+    const shortAnswer = /^(네|예|응|아니요?|아뇨|있어요|없어요|잘 모르겠어요|개인|법인|운영)(?:이요|요)?[.!~\s]*$/.test(message.trim())
+      || nextQuestion(answers)?.choices.some(choice => choice.label === message.trim());
     if (!shortAnswer && aiConnected && aiEngine === "ollama" && nextQuestion(updated)) {
       for (const url of await chatEndpoints()) {
         try {
@@ -685,8 +685,11 @@ export default function FundSeaExperience() {
           if (!res.ok) continue;
           const data = await res.json();
           if (data.provider === "ollama" && typeof data.text === "string" && data.text.trim()) {
-            text = guidedReply(data.text, updated, messages.filter(m=>m.role==="assistant").map(m=>m.text));
-            source = data.source;
+            const guided = guidedReply(data.text, updated, messages.filter(m=>m.role==="assistant").map(m=>m.text));
+            if (guided !== formatHumanFollowUpQuestion(updated)) {
+              text = guided;
+              source = data.source;
+            }
             break;
           }
         } catch { /* Continue with the locally calculated question. */ }
@@ -976,7 +979,7 @@ export default function FundSeaExperience() {
                               <img src="/jeongchaegi.svg" alt="" width={28} height={28} />
                             </span>
                             <span className="message-name">
-                              정책이 <span>{m.source?.startsWith("Ollama (") ? m.source.replace(/^Ollama \((.*)\)$/, "$1") : m.source?.startsWith("Gemini") ? m.source : "문서 기반 안내"}</span>
+                              정책이 <span>{m.source?.replace(/^Ollama \((.*)\)$/, "$1") || "바른자금 기본 진단"}</span>
                             </span>
                           </div>
                         )}
@@ -1295,55 +1298,7 @@ export default function FundSeaExperience() {
           </div>
         </section>
         <FundingNavigator onStart={prompt => { start(); void send(prompt); }} />
-        <section className="brand-services section-shell" aria-labelledby="brand-services-title">
-          <div className="section-heading"><span className="mini-label">바른자금이 안내하는 영역</span><h2 id="brand-services-title">기업에 필요한 기회를<br />쉽게 살펴보세요.</h2><p>공식 정보를 확인하고, 조건과 준비사항을 이해할 수 있도록 돕습니다.</p></div>
-          <div className="brand-services-grid"><article><span>01</span><h3>정책자금</h3><p>운전자금과 시설자금, 정책융자와 보증 연계 정보를 살펴봅니다.</p></article><article><span>02</span><h3>지원금</h3><p>고용과 시설개선, 사업화에 필요한 지원 기회를 확인합니다.</p></article><article><span>03</span><h3>환급금</h3><p>국세와 지방세 등의 환급 가능성과 확인 절차를 살펴봅니다.</p></article><article><span>04</span><h3>지원사업</h3><p>연구개발, 수출, 인증과 판로 등 기업을 위한 지원사업을 알아봅니다.</p></article></div>
-          <p className="brand-services-status">정책자금 사전 상담과 검증된 공고 찾기를 제공합니다. 공고 자동수집·자동 확인은 아직 연결되지 않았습니다. 지원 여부는 공식 공고와 심사를 확인해야 합니다.</p>
-        </section>
-        <section className="how-section section-shell" id="how">
-          <div className="section-heading">
-              <span className="mini-label">진행 방법</span>
-            <h2>
-              시작은 가볍게.
-              <br />
-              준비는 더 탄탄하게.
-            </h2>
-            <p>모든 공고를 읽거나 서류부터 모으지 않아도 괜찮아요.</p>
-          </div>
-          <div className="how-grid">
-            {[
-              {
-                n: "01",
-                icon: MessageCircle,
-                title: "대화로 시작해요",
-                text: "자금이 필요한 이유를 들려주세요. 기업 상황을 이해하는 데 필요한 질문부터 드려요.",
-              },
-              {
-                n: "02",
-                icon: Compass,
-                title: "맞는 방향을 찾아요",
-                text: "기업의 강점과 확인할 조건을 정리해 검토할 수 있는 정책자금 방향을 안내해요.",
-              },
-              {
-                n: "03",
-                icon: FileText,
-                title: "다음 행동을 준비해요",
-                text: "추가로 필요한 자료와 준비 순서를 확인하고, 필요할 때 더 깊은 진단으로 이어가세요.",
-              },
-            ].map(({ n, icon: Icon, title, text }) => (
-              <article key={n}>
-                <div className="how-card-top">
-                  <span className="how-icon">
-                    <Icon size={25} />
-                  </span>
-                  <span>{n}</span>
-                </div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <FundingOverview busy={busy} onAsk={prompt => { openConsultation(false); void send(prompt); }} />
         <section className="plans-section" id="plans">
           <div className="section-shell">
             <div className="section-heading centered">

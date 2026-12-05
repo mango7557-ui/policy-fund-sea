@@ -42,7 +42,7 @@ async function verifySite(browser, site) {
     });
 
     await page.goto(site);
-    await page.getByRole('heading', { level: 1, name: /사업에 필요한 자금/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /우리 기업의 자금 기회/ }).waitFor();
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), canonicalSite);
     assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), 'http://barunfund.kr/');
     assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://raw.githubusercontent.com/mango7557-ui/policy-fund-sea/main/docs/bareun-share.jpg');

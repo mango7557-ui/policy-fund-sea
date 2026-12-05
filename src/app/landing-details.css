@@ -123,6 +123,10 @@ html[data-theme] .plans-section .plan-card:not(.featured) { padding: clamp(24px,
 .consultation-report-dialog h3 {font-size:18px;border-bottom:1px solid #d6e0e8;padding-bottom:10px;margin-top:30px;}
 .consultation-report-dialog dt {font-weight:650;}
 .consultation-report-dialog dd {margin:0 0 12px;}
+.consultation-report-dialog .barunport-highlights {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;}
+.barunport-highlights > div {padding:12px 14px;border:1px solid #c8dfd6;border-radius:8px;background:#f3f9f6;overflow-wrap:anywhere;}
+.consultation-report-dialog .barunport-highlights dd,.consultation-report-dialog .barunport-section dd {margin:0;}
+.barunport-section dl > div {display:grid;grid-template-columns:minmax(7em,30%) minmax(0,1fr);gap:14px;padding:6px 0;border-bottom:1px solid #e1e8ec;overflow-wrap:anywhere;break-inside:avoid;}
 .consultation-report-dialog p {white-space:pre-wrap;overflow-wrap:anywhere;}
 .report-actions {display:flex;flex-wrap:wrap;gap:10px;}
 .report-actions button {padding:10px 16px;border:1px solid #d6e0e8;border-radius:6px;background:#f5f7fa;color:#102b55;cursor:pointer;}
@@ -159,3 +163,38 @@ html[data-theme] .bubble-meta, html[data-theme] .composer-note {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+.bf-services article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.bf-services article > svg, .bf-strength-grid article > svg { color: var(--accent); }
+.bf-services :is(a, button), .bf-poster-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--type-label);
+  font-weight: 700;
+  text-align: start;
+}
+.bf-services :is(a, button) { margin-top: auto; }
+.bf-services :is(a, button):hover, .bf-poster-link:hover { text-decoration: underline; }
+.bf-strengths { word-break: keep-all; overflow-wrap: anywhere; }
+.bf-strength-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 26px;
+  margin-top: clamp(20px, 3vw, 40px);
+}
+.bf-strength-grid article {
+  padding-block: 20px 4px;
+  border-top: 1px solid var(--editor-line);
+}
+.bf-strength-grid h3 { margin: .6em 0 .35em; color: var(--editor-ink); }
+.bf-strength-grid p { margin: 0; color: var(--editor-muted); font-size: var(--type-body); line-height: 1.75; }

@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-type Source = { id: string; name: string; sha256: string; bytes: number; blocks: number; pageCount: number | null; status: string; ocrPending: number[]; verification: string };
+type Application = { summary: string; application: string; evidence: string[]; remaining: string };
+type Source = { id: string; name: string; sha256: string; bytes: number; blocks: number; pageCount: number | null; status: string; ocrPending: number[]; verification: string; application?: Application };
 type Block = { location: string; text: string; method: string; confidence?: number };
 const directory = () => path.resolve(process.env.BAREUN_DATA_DIR || path.join(process.cwd(), ".data"), "reference-corpus");
 export function implementationInventory(){
@@ -13,8 +14,8 @@ export function referenceInventory() {
   if (!fs.existsSync(file)) return { importedAt: null, documents: [], missing: [], available: false };
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
   return { available: true, importedAt: manifest.importedAt, missing: manifest.missing,
-    documents: manifest.documents.map(({ id, name, sha256, bytes, blocks, pageCount, status, ocrPending, verification }: Source) =>
-      ({ id, name, sha256, bytes, blocks, pageCount, status, ocrPending, verification })) as Source[] };
+    documents: manifest.documents.map(({ id, name, sha256, bytes, blocks, pageCount, status, ocrPending, verification, application }: Source) =>
+      ({ id, name, sha256, bytes, blocks, pageCount, status, ocrPending, verification, application })) as Source[] };
 }
 export function searchReference(id: string, query: string, page: number) {
   if (!/^[a-f0-9]{64}$/.test(id)) return null;

@@ -164,3 +164,32 @@ it("clarifies a payment type before recording arrears", () => {
   expect(reminder).not.toContain(clarify);
   expect(extractAnswersFromText(answers, "건너뛸게요", reminder).overdue).toBe("unknown");
 });
+
+it("corrects a denied closure and asks for a current status only when needed", () => {
+  const text = "폐업한 건 아니에요";
+  const answers = extractAnswersFromText({operation:"closed"}, text);
+  expect(answers.operation).toBeUndefined();
+  const prompt = conversationReply(text, answers, [])!;
+  expect(extractAnswersFromText(answers, "잠시 쉬고 있어요", prompt).operation).toBe("dormant");
+  expect(extractAnswersFromText({operation:"active"}, text).operation).toBe("active");
+  expect(extractAnswersFromText({}, "폐업을 고민하고 있어요").operation).toBeUndefined();
+  expect(extractAnswersFromText({}, "휴업했지만 지금은 다시 영업 중이에요").operation).toBe("active");
+});
+
+it("distinguishes acknowledging a payment explanation from confirming arrears", () => {
+  const answers = {purpose:"working", entity:"sole", operation:"active", tax:"none"};
+  const history: {role:"assistant"|"user";text:string}[] = [{role:"assistant",text:interviewReply(answers)}];
+  function exchange(user: string) {
+    const reply = conversationReply(user, answers, history)!;
+    history.push({role:"user",text:user}, {role:"assistant",text:reply});
+    return reply;
+  }
+  const card = exchange("카드");
+  const why = exchange("왜요?");
+  expect(extractAnswersFromText(answers, "네", why).overdue).toBeUndefined();
+  expect(extractAnswersFromText(answers, "없어요", why).overdue).toBe("none");
+  const clarify = exchange("네");
+  expect(clarify).not.toBe(card);
+  expect(clarify).toContain("카드값");
+  expect(extractAnswersFromText(answers, "네", clarify).overdue).toBe("active");
+});

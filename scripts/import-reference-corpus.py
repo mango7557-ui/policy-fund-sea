@@ -5,7 +5,6 @@ from pathlib import Path
 import argparse, hashlib, io, json, shutil, zipfile
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
-from pypdf import PdfReader
 
 W = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 S = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
@@ -45,27 +44,41 @@ def main():
     ap.add_argument('--downloads', default='D:/다운로드')
     ap.add_argument('--plans', default='C:/Users/cline/Desktop/AEO_GEO_6개_실행플랜_2026-11-29')
     ap.add_argument('--output', default='.data/reference-corpus')
+    ap.add_argument('--add-file', action='append', type=Path, default=[],
+                    help='Add a named attachment to the existing private inventory')
+    ap.add_argument('--applications', type=Path,
+                    help='Private JSON mapping source filenames to review notes and evidence')
     args = ap.parse_args()
     out = Path(args.output)
     (out/'originals').mkdir(parents=True, exist_ok=True)
     (out/'records').mkdir(exist_ok=True)
     (out/'ocr-images').mkdir(exist_ok=True)
     sources = []
-    for directory in [Path(args.workspace), Path(args.downloads), Path(args.plans)]:
+    manifest_path = out/'manifest.json'
+    previous = json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.exists() else {}
+    applications = json.loads(args.applications.read_text(encoding='utf-8-sig')) if args.applications else {}
+    for p in args.add_file:
+        if p.suffix.lower() not in ('.docx','.xlsx','.pdf','.txt','.png'):
+            raise ValueError(f'Unsupported attachment: {p.name}')
+        if p.suffix.lower() == '.png' and not applications.get(p.name, {}).get('summary'):
+            raise ValueError(f'A reviewed description is required for {p.name}')
+        sources.append((p.name, p.read_bytes(), str(p)))
+    for directory in ([] if args.add_file else [Path(args.workspace), Path(args.downloads), Path(args.plans)]):
         if not directory.exists(): continue
         for p in sorted(directory.iterdir()):
             allowed = p.name.startswith('바른자금_') or p.name in ['2027년 경영지원서비스 가이드북(프라임경영기술).pdf','2027년 경영지원서비스 브로셔(프라임경영기술).pdf','정책자금 플랫폼 개발자료_2026-11-01.docx'] or directory == Path(args.plans)
             if p.is_file() and p.suffix.lower() in ['.docx','.pdf','.xlsx','.txt'] and allowed:
                 sources.append((p.name,p.read_bytes(),str(p)))
     archive = Path(args.workspace)/'bareun-reference-transfer.zip'
-    if archive.exists():
+    if archive.exists() and not args.add_file:
         with zipfile.ZipFile(archive) as z:
             sources.extend((Path(name).name,z.read(name),f'{archive.name}!{name}') for name in z.namelist() if Path(name).suffix.lower() in ['.docx','.xlsx','.pdf'])
-    documents, by_hash = [], {}
+    by_hash = {d['id']: d for d in previous.get('documents', [])}
     for name, raw, origin in sources:
         digest = hashlib.sha256(raw).hexdigest()
         if digest in by_hash:
-            by_hash[digest]['origins'].append(origin)
+            known = by_hash[digest]
+            known['origins'] = list(dict.fromkeys([*known.get('origins', []), origin]))
             continue
         suffix = Path(name).suffix.lower()
         doc = {'id': digest, 'name': name, 'sha256': digest, 'bytes':len(raw), 'origins':[origin], 'kind':'design' if '설계' in name else 'reference', 'status':'extracted', 'blocks':0, 'pageCount':None, 'ocrPending':[], 'verification':'원문 추출 · 정책 최신성 및 운영 구현 완료와 별개'}
@@ -73,18 +86,21 @@ def main():
         # Resume only records bound to these exact original bytes. Preserve human/OCR work.
         previous_path = out/'records'/f'{digest}.json'
         if previous_path.exists():
-            previous = json.loads(previous_path.read_text(encoding='utf-8'))
-            if previous.get('document', {}).get('sha256') == digest and previous.get('blocks'):
-                restored = previous['document']
+            previous_record = json.loads(previous_path.read_text(encoding='utf-8'))
+            if previous_record.get('document', {}).get('sha256') == digest and previous_record.get('blocks'):
+                restored = previous_record['document']
                 restored['origins'] = list(dict.fromkeys(restored.get('origins', []) + [origin]))
-                restored['blocks'] = len(previous['blocks'])
-                documents.append(restored)
+                restored['blocks'] = len(previous_record['blocks'])
                 by_hash[digest] = restored
                 continue
         blocks = []
         if suffix in ['.docx','.xlsx']: blocks = office_blocks(raw,suffix)
+        elif suffix == '.png':
+            doc['status'] = 'visually-reviewed'
+            blocks = [{'location':'image:1','text':applications[name]['summary'],'method':'visual-review'}]
         elif suffix == '.txt': blocks = [{'location':f'line:{i}','text':t,'method':'text'} for i,t in enumerate(raw.decode('utf-8-sig').splitlines(),1) if t.strip()]
         elif suffix == '.pdf':
+            from pypdf import PdfReader
             pdf = PdfReader(io.BytesIO(raw))
             doc['pageCount'] = len(pdf.pages)
             for i,page in enumerate(pdf.pages,1):
@@ -102,11 +118,16 @@ def main():
         if doc['ocrPending']: doc['status'] = 'ocr-pending'
         (out/'records'/f'{digest}.json').write_text(json.dumps({'document':doc,'blocks':blocks},ensure_ascii=False,indent=2),encoding='utf-8')
         by_hash[digest] = doc
-        documents.append(doc)
+    documents = list(by_hash.values())
+    for doc in documents:
+        if doc['name'] in applications:
+            doc['application'] = applications[doc['name']]
     missing = ['2027년 경영지원서비스 브로셔(프라임경영기술).pdf']
     missing = [name for name in missing if not any(d['name']==name for d in documents)]
     manifest = {'version':1,'importedAt':datetime.now(timezone.utc).isoformat(),'documents':documents,'missing':missing}
-    (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+    temporary = out/'manifest.next.json'
+    temporary.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+    temporary.replace(manifest_path)
     print(json.dumps({'documents':len(documents),'blocks':sum(d['blocks'] for d in documents),'ocrPages':sum(len(d['ocrPending']) for d in documents),'missing':missing},ensure_ascii=False))
 
 if __name__ == '__main__': main()

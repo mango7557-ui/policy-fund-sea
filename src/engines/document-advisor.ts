@@ -44,7 +44,31 @@ const paymentQuestions = {
   card: "카드 결제일이 지났는데 아직 못 내신 금액이 있나요?",
   loan: "대출 상환일이 지났는데 아직 못 내신 금액이 있나요?",
 };
+const paymentFollowUps = {
+  card: "지금도 못 내신 카드값이 남아 있나요?",
+  loan: "지금도 못 갚으신 대출금이 남아 있나요?",
+};
+const isPaymentPrompt = (text: string) =>
+  [...Object.values(paymentQuestions), ...Object.values(paymentFollowUps)].some(q => text.endsWith(q));
 const paymentReminder = "정확히 모르시면 이 항목은 건너뛰어도 괜찮아요.";
+const paymentExplanation = "납부일이 지난 금액이 남았는지에 따라 확인할 내용이 달라져서 여쭤봤어요.";
+const operationClarification = "지금은 영업 중이세요, 잠시 쉬고 계세요?";
+const negatedClosure = /(?:폐업|휴업)(?:을|은|이|한|한\s*것|한\s*건|한\s*게|한\s*상태)?\s*(?:아니|아닌|안\s*했|하지\s*않|하진\s*않)/;
+
+function readOperatingStatus(text: string, current: Answers["operation"]) {
+  let status = current;
+  // A denial rules out that status only. A business can, for example, be on leave without having closed.
+  for (const clause of text.split(/[,.;]|지만|는데|하고\s*다시/)) {
+    const denied = clause.match(negatedClosure)?.[0];
+    const stated = denied ? clause.replace(denied, "") : clause;
+    if (denied && status === (denied.startsWith("폐업") ? "closed" : "dormant")) status = undefined;
+    if (/(폐업|휴업)(?:을)?\s*(?:고민|준비|예정|생각|검토|할까|하려)/.test(stated)) continue;
+    if (/폐업/.test(stated)) status = "closed";
+    else if (/휴업/.test(stated)) status = "dormant";
+    else if (/영업을?\s*재개|다시\s*(?:영업|운영)|정상\s*영업|(?:영업|운영|가동)\s*(?:중|하고\s*있)|(?:운영|영업)한\s*지\s*\d+년/.test(stated)) status = "active";
+  }
+  return status;
+}
 
 export function extractAnswersFromText(current: Answers, rawText: string, previousReply = ""): Answers {
   const original = rawText.trim();
@@ -59,8 +83,15 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   const next: Answers = { ...current };
 
   const pending = nextQuestion(current);
+  if (previousReply.endsWith(operationClarification)) {
+    if (/^(?:잠시|지금은|지금)?\s*(?:쉬고|쉬는|휴업)/.test(t)) return { ...current, operation: "dormant" };
+  }
+  if (pending?.key === "overdue" && previousReply === paymentExplanation) {
+    const explicit = pending.choices.find(choice => choice.label === t);
+    if (explicit) return { ...current, overdue: explicit.value };
+  }
   const prompted = pending && (previousReply.endsWith(pending.text) ||
-    (pending.key === "overdue" && (previousReply.endsWith(paymentReminder) || Object.values(paymentQuestions).some(question => previousReply.includes(question)))));
+    (pending.key === "overdue" && (previousReply.endsWith(paymentReminder) || isPaymentPrompt(previousReply))));
   if (pending?.key === "purpose" && /^(운영|운영비|운영자금)(이요|이야|요)?[.!~ ]*$/.test(t)) return { ...current, purpose: "working" };
   if (prompted) {
     const short = t.replace(/[.!~\s]/g, "");
@@ -102,13 +133,9 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   }
 
   // 3. 영업 상태 (operation)
-  if (/폐업/.test(t)) {
-    next.operation = "closed";
-  } else if (/휴업/.test(t)) {
-    next.operation = "dormant";
-  } else if (/정상\s*영업|영업\s*중|운영\s*중|가동\s*중|하고\s*있|년\s*됐|년차|매출/.test(t)) {
-    next.operation = "active";
-  }
+  const operation = readOperatingStatus(t, current.operation);
+  if (operation) next.operation = operation;
+  else delete next.operation;
 
   // 4. 세금 체납 (tax)
   if (/분납|징수\s*유예|유예|완납\s*예정/.test(t)) {
@@ -304,14 +331,21 @@ type ConversationTurn = { role: "user" | "assistant"; text: string };
 export function conversationReply(query: string, answers: Answers, history: ConversationTurn[]): string | undefined {
   const words = query.trim().replace(/[.!?~…]+$/, "");
   const previous = history.filter(m => m.role === "assistant").at(-1)?.text || "";
+  if (negatedClosure.test(words) && !/[?？]/.test(query))
+    return "알겠어요. " + (answers.operation ? formatHumanFollowUpQuestion(answers) : operationClarification);
+  if (nextQuestion(answers)?.key === "overdue" && previous === paymentExplanation && /^(네|예|응|아니요|아뇨)$/.test(words)) {
+    const lastQuestion = history.filter(m => m.role === "assistant" && isPaymentPrompt(m.text)).at(-1)?.text;
+    if (lastQuestion) return lastQuestion.includes("카드") ? paymentFollowUps.card : paymentFollowUps.loan;
+    return formatHumanFollowUpQuestion(answers);
+  }
   if (nextQuestion(answers)?.key === "overdue" &&
-      (previous.includes("밀린 대출금이나 카드값") || Object.values(paymentQuestions).some(q => previous.includes(q)))) {
+      (previous.includes("밀린 대출금이나 카드값") || isPaymentPrompt(previous))) {
     const item = words.match(/^(?:(?:신용)?카드(?:값|대금)?|대출(?:금)?)(?:이요|요|예요|이에요)?$/);
     if (item) {
       const question = words.includes("카드") ? paymentQuestions.card : paymentQuestions.loan;
       return previous.includes(question) ? "밀린 금액이 있으면 ‘있어요’, 없으면 ‘없어요’를 골라주세요. " + paymentReminder : question;
     }
-    if (/왜|무슨 뜻|무슨 말/.test(words)) return "결제일이나 상환일이 이미 지났는지 여쭤본 거예요. 아직 날짜가 안 됐다면 ‘없어요’를 고르시면 돼요.";
+    if (/왜|무슨 뜻|무슨 말/.test(words)) return paymentExplanation;
   }
   const purpose = { working: "운영비", facility: "기계·시설 마련", refinance: "기존 대출의 이자 부담 줄이기" }[answers.purpose as "working" | "facility" | "refinance"];
   if (/^(고마워요?|감사합니다|고맙습니다|고마워|감사해요|잘 알겠어요)$/.test(words))
