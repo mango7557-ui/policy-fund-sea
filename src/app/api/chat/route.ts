@@ -5,6 +5,8 @@ import path from "node:path";
 import { checkedChatStream } from "../../../server/checked-chat-stream";
 import {calculateAutomaticScore} from "../../../engines/automatic-score";
 import {automaticScoreVersion} from "../../../engines/score-input";
+import {assessExtended} from "../../../engines/extended-assessment";
+import {extendedVersion} from "../../../engines/extended-input";
 import { guidedReply } from "../../../engines/guided-conversation";
 import { matchTraining, parseTrainingStore, trainingPrompt, TrainingEntry } from "../../../engines/training";
 import { readTraining } from "../../../server/training-store";
@@ -138,6 +140,7 @@ export async function GET() {
   const gemini = resolveGeminiConfig();
   return jsonWithCors({
     scoreVersion: automaticScoreVersion,
+    extendedVersion,
     connected: ollama.available || Boolean(gemini.apiKey),
     provider: ollama.available ? "ollama" : gemini.apiKey ? "gemini" : "rule-fallback",
     model: ollama.available ? ollama.model : gemini.apiKey ? gemini.model : null,
@@ -281,7 +284,18 @@ export async function POST(req: NextRequest) {
     }
   }
   try {
-    const body = await req.json();
+    // Bound both content-length and streamed bodies before decoding financial/evidence input.
+    if(Number(req.headers.get('content-length')||0)>196608)return jsonWithCors({error:'요청 자료가 너무 큽니다.'},413);
+    if(!req.body)return jsonWithCors({error:'입력 자료가 없습니다.'},400);
+    const reader=req.body.getReader();const chunks:Uint8Array[]=[];let bytes=0;
+    for(;;){const {value,done}=await reader.read();if(done)break;bytes+=value.length;if(bytes>196608){await reader.cancel();return jsonWithCors({error:'요청 자료가 너무 큽니다.'},413);}chunks.push(value);}
+    let body;
+    try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return jsonWithCors({error:'JSON 입력을 확인하세요.'},400);}
+    if(body?.kind==='extended_assessment'){
+      try{
+        const result=assessExtended(body.input);const response=jsonWithCors({result});response.headers.set('Cache-Control','no-store');response.headers.set('X-Content-Type-Options','nosniff');return response;
+      }catch(e){return jsonWithCors({error:e instanceof Error?e.message:'유형·기관·증빙 입력을 확인하세요.'},400);}
+    }
     if(body?.kind==="calculate_score"){
       try {
         if(JSON.stringify(body.input??null).length>32000)return jsonWithCors({error:"산정 자료가 너무 큽니다."},413);

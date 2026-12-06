@@ -11,10 +11,11 @@ import {FundingStrategyEditor} from "./FundingStrategyEditor";
 import {BarunScoreEditor} from "./BarunScoreEditor";
 import {calculateBarunScore} from "../engines/barun-score";
 import {AutomaticScoreEditor,AutomaticScoreSummary} from "./AutomaticScoreEditor";
+import {ExtendedAssessmentEditor,ExtendedAssessmentSummary} from "./ExtendedAssessmentEditor";
 
 export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
   const [report, setReport] = useState<Report | null>(null);
-  const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"||report.automaticScore?.result.hold));
+  const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"||report.automaticScore?.result.hold||report.extendedAssessment?.result.gates.length));
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (report) dialog.current?.showModal(); }, [report]);
   function download() {
@@ -37,6 +38,8 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
         <article>
           <AutomaticScoreEditor key={"auto-"+report.id} initial={report.automaticScore} onSave={automaticScore=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),automaticScore})}/>
           {report.automaticScore&&<AutomaticScoreSummary assessment={report.automaticScore}/>}
+          <ExtendedAssessmentEditor key={"extended-"+report.id} base={report.automaticScore} initial={report.extendedAssessment} company={report.profile?.tradeName} onSave={extendedAssessment=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),extendedAssessment})}/>
+          {report.extendedAssessment&&<ExtendedAssessmentSummary assessment={report.extendedAssessment}/>}
           <BarunScoreEditor key={"score-"+report.id} initial={report.score} hold={report.diagnosis.structure||report.diagnosis.status==="현재 곤란"} onSave={score=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),score})}/>
           {report.score&&<section><h3>바른포트 입력 영역점수</h3><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").points}점 / 확인 영역 배점 {calculateBarunScore(report.score,false).available}점 · 전체 100점 기준</p><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").status}</p><p>{report.score.evidence} · 자료 기준일 {report.score.asOf}</p><p>{calculateBarunScore(report.score,false).note}</p></section>}
           <FundingStrategyEditor key={report.id} initial={report.strategy} blocked={recommendationHold} onSave={strategy=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),strategy})}/>

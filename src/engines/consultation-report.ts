@@ -6,6 +6,7 @@ import { redesignFunding, type FundingOutcome } from "./funding-outcome";
 import {compareFunding,type FundingStrategy} from "./funding-combinations";
 import {calculateBarunScore,type ScoreInput} from "./barun-score";
 import type {AutomaticAssessment} from "../components/AutomaticScoreEditor";
+import type {ExtendedAssessment} from "../components/ExtendedAssessmentEditor";
 import { Answers, DIAGNOSIS_QUESTIONS, freeDiagnosis } from "./document-advisor";
 import { createBarunPort, type BarunPort } from "./barunport";
 
@@ -34,6 +35,7 @@ export function createConsultationReport(answers: Answers, messages: ReportMessa
     strategy: undefined as FundingStrategy | undefined,
     score: undefined as ScoreInput | undefined,
     automaticScore: undefined as AutomaticAssessment | undefined,
+    extendedAssessment: undefined as ExtendedAssessment | undefined,
     barunPort: createBarunPort(answers, diagnosis),
     profile: answers.profile ? {...answers.profile} : undefined as CompanyProfile | undefined,
     facts: [...facts, ...profileFields(answers.profile || {}).filter(f => answers.profile?.[f.key]).map(f => ({question:f.label, answer:answers.profile![f.key]!}))],
@@ -51,6 +53,7 @@ export function reportText(report: ConsultationReport) {
     report.title, new Date(report.createdAt).toLocaleString("ko-KR"), report.disclaimer,
     ...(report.score?["바른포트 입력 영역점수",JSON.stringify(calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란")),report.score.evidence,"기준일 "+report.score.asOf]:[]),
     ...(report.automaticScore?["바른포트 자동 산정 · 미검증 참고 결과",JSON.stringify(report.automaticScore.result,null,2),report.automaticScore.input.evidence,"원시 입력·기준 버전",JSON.stringify(report.automaticScore.input,null,2)]:[]),
+    ...(report.extendedAssessment?["특수유형·기관별·증빙 대사 · 내부 참고 결과",JSON.stringify(report.extendedAssessment.result,null,2),"확장 입력·증빙 판독 수치·지문",JSON.stringify(report.extendedAssessment.input,null,2)]:[]),
     ...(report.barunPort ? [
       ...report.barunPort.highlights.map(r => r.label + " · " + r.value),
       ...report.barunPort.sections.flatMap((s, i) => [
@@ -65,6 +68,6 @@ export function reportText(report: ConsultationReport) {
     "다음 행동", d.action, ...(d.branch ? [d.branch.reason, ...d.branch.routes, d.branch.notice] : []),
     "상담 기록", ...report.messages.map(m => (m.role === "user" ? "대표님" : "정책이") + " · " + m.text + (m.source ? "\n출처 · " + m.source : "")),
     ...(report.outcome ? ["진행 결과", report.outcome.state, report.outcome.institution, "부족액 "+redesignFunding(report.outcome).gap+"만원", redesignFunding(report.outcome).action, "고객 만족도 "+report.outcome.satisfaction, report.outcome.reason] : []),
-    ...(report.strategy && !report.automaticScore?.result.hold && !d.structure && d.status!=="현재 곤란" ? ["입력 후보별 자금 비교",...compareFunding(report.strategy).map((r,i)=>"비교안 "+(i+1)+" · "+r.allocations.map(a=>a.institution+" "+a.amount.toFixed(2)+"만원").join(" + ")+" / 부족액 "+r.gap.toFixed(2)+"만원 / 보수적 총비용 "+r.cost.toFixed(2)+"만원 / 초기 월 상환부담 "+r.monthly.toFixed(2)+"만원"),...report.strategy.candidates.map(c=>c.institution+" · "+c.source+" · 확인일 "+c.checkedOn),"기관 승인과 실제 제안 조건은 별도 확인이 필요합니다."] : []),
+    ...(report.strategy && !report.extendedAssessment?.result.gates.length && !report.automaticScore?.result.hold && !d.structure && d.status!=="현재 곤란" ? ["입력 후보별 자금 비교",...compareFunding(report.strategy).map((r,i)=>"비교안 "+(i+1)+" · "+r.allocations.map(a=>a.institution+" "+a.amount.toFixed(2)+"만원").join(" + ")+" / 부족액 "+r.gap.toFixed(2)+"만원 / 보수적 총비용 "+r.cost.toFixed(2)+"만원 / 초기 월 상환부담 "+r.monthly.toFixed(2)+"만원"),...report.strategy.candidates.map(c=>c.institution+" · "+c.source+" · 확인일 "+c.checkedOn),"기관 승인과 실제 제안 조건은 별도 확인이 필요합니다."] : []),
   ].join("\n\n");
 }
