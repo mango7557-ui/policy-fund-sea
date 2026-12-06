@@ -129,6 +129,14 @@ html[data-theme] .plans-section .plan-card:not(.featured) { padding: clamp(24px,
 .barunport-section dl > div {display:grid;grid-template-columns:minmax(7em,30%) minmax(0,1fr);gap:14px;padding:6px 0;border-bottom:1px solid #e1e8ec;overflow-wrap:anywhere;break-inside:avoid;}
 .consultation-report-dialog p {white-space:pre-wrap;overflow-wrap:anywhere;}
 .report-actions {display:flex;flex-wrap:wrap;gap:10px;}
+.automatic-score-editor {display:block;margin:20px 0;padding:16px;border:1px solid #cbd8e1;border-radius:10px;}
+.automatic-score-editor summary {cursor:pointer;font-weight:650;line-height:1.7;}
+.automatic-score-editor form {display:grid;gap:16px;min-width:0;}
+.automatic-score-editor label {display:grid;gap:6px;line-height:1.7;min-width:0;margin:10px 0;}
+.automatic-score-editor input,.automatic-score-editor select,.automatic-score-editor textarea {width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #a9bdce;border-radius:6px;background:#fff;color:#102b55;font:inherit;font-size:16px;}
+.automatic-score-editor textarea {min-height:90px;resize:vertical;}
+.automatic-score-editor details {padding:10px 0;border-bottom:1px solid #d6e0e8;min-width:0;}
+.automatic-score-editor input:focus-visible,.automatic-score-editor select:focus-visible,.automatic-score-editor textarea:focus-visible {outline:3px solid #17848b;outline-offset:2px;}
 .report-actions button {padding:10px 16px;border:1px solid #d6e0e8;border-radius:6px;background:#f5f7fa;color:#102b55;cursor:pointer;}
 @media print {
   body:has(.consultation-report-dialog[open]) {visibility:hidden;}

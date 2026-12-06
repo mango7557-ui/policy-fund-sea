@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkedChatStream } from "../../../server/checked-chat-stream";
+import {calculateAutomaticScore} from "../../../engines/automatic-score";
+import {automaticScoreVersion} from "../../../engines/score-input";
 import { guidedReply } from "../../../engines/guided-conversation";
 import { matchTraining, parseTrainingStore, trainingPrompt, TrainingEntry } from "../../../engines/training";
 import { readTraining } from "../../../server/training-store";
@@ -135,6 +137,7 @@ export async function GET() {
   const ollama = await checkOllamaStatus();
   const gemini = resolveGeminiConfig();
   return jsonWithCors({
+    scoreVersion: automaticScoreVersion,
     connected: ollama.available || Boolean(gemini.apiKey),
     provider: ollama.available ? "ollama" : gemini.apiKey ? "gemini" : "rule-fallback",
     model: ollama.available ? ollama.model : gemini.apiKey ? gemini.model : null,
@@ -279,6 +282,17 @@ export async function POST(req: NextRequest) {
   }
   try {
     const body = await req.json();
+    if(body?.kind==="calculate_score"){
+      try {
+        if(JSON.stringify(body.input??null).length>32000)return jsonWithCors({error:"산정 자료가 너무 큽니다."},413);
+        // Deterministic FDSS calculation. Never send financial inputs to an LLM or training store.
+        const result=calculateAutomaticScore(body.input);
+        const response=jsonWithCors({result});
+        response.headers.set("Cache-Control","no-store");
+        response.headers.set("X-Content-Type-Options","nosniff");
+        return response;
+      }catch(e){return jsonWithCors({error:e instanceof Error?e.message:"산정 입력을 확인하세요."},400);}
+    }
     const message = String(body?.message ?? "").trim();
     const history: ChatTurn[] = Array.isArray(body?.history)
       ? body.history.slice(-8)

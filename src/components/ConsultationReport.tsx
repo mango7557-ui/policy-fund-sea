@@ -10,10 +10,11 @@ import {compareFunding} from "../engines/funding-combinations";
 import {FundingStrategyEditor} from "./FundingStrategyEditor";
 import {BarunScoreEditor} from "./BarunScoreEditor";
 import {calculateBarunScore} from "../engines/barun-score";
+import {AutomaticScoreEditor,AutomaticScoreSummary} from "./AutomaticScoreEditor";
 
 export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
   const [report, setReport] = useState<Report | null>(null);
-  const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"));
+  const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"||report.automaticScore?.result.hold));
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (report) dialog.current?.showModal(); }, [report]);
   function download() {
@@ -34,6 +35,8 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
       {report && <>
         <MemberReports report={report} onOpen={setReport} /><div className="report-actions"><button type="button" disabled={busy} onClick={() => { if (window.confirm("지금 열린 상담을 마치고 이 보고서의 기업·사업장 정보로 새 진단을 시작할까요?")) { dialog.current?.close(); onRecheck(report); } }}>이 기업 다시 진단</button><button type="button" onClick={() => window.print()}>인쇄 · PDF 저장</button><button type="button" onClick={download}>보고서 내려받기</button><button type="button" onClick={() => dialog.current?.close()}>닫기</button></div>
         <article>
+          <AutomaticScoreEditor key={"auto-"+report.id} initial={report.automaticScore} onSave={automaticScore=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),automaticScore})}/>
+          {report.automaticScore&&<AutomaticScoreSummary assessment={report.automaticScore}/>}
           <BarunScoreEditor key={"score-"+report.id} initial={report.score} hold={report.diagnosis.structure||report.diagnosis.status==="현재 곤란"} onSave={score=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),score})}/>
           {report.score&&<section><h3>바른포트 입력 영역점수</h3><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").points}점 / 확인 영역 배점 {calculateBarunScore(report.score,false).available}점 · 전체 100점 기준</p><p>{calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란").status}</p><p>{report.score.evidence} · 자료 기준일 {report.score.asOf}</p><p>{calculateBarunScore(report.score,false).note}</p></section>}
           <FundingStrategyEditor key={report.id} initial={report.strategy} blocked={recommendationHold} onSave={strategy=>setReport({...report,lineageId:report.lineageId||report.id,id:crypto.randomUUID(),createdAt:new Date().toISOString(),strategy})}/>
