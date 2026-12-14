@@ -10,10 +10,12 @@ import { MasterDataBrowser } from "./MasterDataBrowser";
 import { GovernmentIntegrations } from "./GovernmentIntegrations";
 import { ImplementationAudit } from "./ImplementationAudit";
 import { ReferenceCorpus } from "./ReferenceCorpus";
+import { BriefingAdmin } from './BriefingAdmin';
 import { ServerDocuments } from "./ServerDocuments";
 
-type Tab = "knowledge" | "sources" | "memory" | "test" | "settings";
+type Tab = "briefing" | "knowledge" | "sources" | "memory" | "test" | "settings";
 const tabs: { id: Tab; name: string; icon: typeof BookOpen; detail: string }[] = [
+  { id: "briefing", name: "경영 브리핑", icon: FileText, detail: "글과 카드뉴스를 서버에 저장하고 홈페이지에 공개합니다." },
   { id: "knowledge", name: "학습 지식", icon: BookOpen, detail: "바름이가 참고하는 답변의 기준을 정리합니다." },
   { id: "sources", name: "원본 자료", icon: FileText, detail: "기존에 가져온 자료를 검색하고 학습 초안을 만듭니다." },
   { id: "memory", name: "상담 기억", icon: LayoutDashboard, detail: "이 브라우저에 저장된 상담 맥락과 피드백을 살펴봅니다." },
@@ -152,6 +154,7 @@ export default function LearningAdmin() {
           <section className="admin-guide"><div><span className="mini-label">A SMALL GUIDE</span><h3>잘 가르치는 세 가지 방법</h3></div><article><b>01</b><strong>하나의 주제, 하나의 지식</strong><p>질문과 답변을 구체적으로 적으면 필요한 순간에 찾기 쉽습니다.</p></article><article><b>02</b><strong>출처와 조건을 함께</strong><p>공고 링크, 적용 기간, 예외 조건을 내용에 함께 남겨주세요.</p></article><article><b>03</b><strong>게시 후 질문해 보기</strong><p>답변 테스트에서 실제 질문으로 검색 결과를 확인하세요.</p></article></section>
         </>}
 
+        {tab === "briefing" && <BriefingAdmin />}
         {tab === "sources" && <><ServerDocuments connected={server} token={token} /><ImplementationAudit connected={server} token={token}/><ReferenceCorpus connected={server} token={token} onDraft={entry => setEditing(entry)} /><MasterDataBrowser onDraft={entry => setEditing(entry)} /></>}
         {tab === "memory" && <section className="admin-panel"><div className="admin-panel-heading"><div><h2>상담에서 기억한 이야기</h2><p>개인 상담 기억은 공통 학습 지식과 별도로, 이 브라우저에서 관리합니다.</p></div></div><div className="memory-tone"><span>현재 선호 말투</span><strong>{memory.preferredTone}</strong></div><div className="memory-list">{memory.learnedFacts.map(f => <article key={f.id}><span className="document-icon"><MessageIcon category={f.category} /></span><div><small>{{ CEO_CONTEXT: "기업 맥락", TONE_PREF: "말투·지침", CUSTOM_QA: "질문·답변", FEEDBACK: "답변 피드백" }[f.category]}</small><p>{f.summary}</p></div><button className="admin-icon-button" aria-label={`${f.summary} 기억 삭제`} onClick={() => { try { const facts = memory.learnedFacts.filter(item => item.id !== f.id); const next = { ...memory, learnedFacts: facts, preferredTone: f.category === "TONE_PREF" ? INITIAL_EVOLUTION_STATE.preferredTone : memory.preferredTone }; localStorage.setItem("bareunfund-evolution-state", JSON.stringify(next)); setMemory(next); setNotice("상담 기억을 삭제했습니다. 다음 상담부터 반영됩니다."); } catch { setError("브라우저 저장 공간에 접근할 수 없습니다."); } }}><Trash2 size={16} /></button></article>)}{!memory.learnedFacts.length && <div className="admin-empty"><p>저장된 상담 기억이 없습니다.</p></div>}</div></section>}
 
