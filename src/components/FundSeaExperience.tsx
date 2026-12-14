@@ -906,7 +906,7 @@ export default function FundSeaExperience() {
               <div className="chat-top">
                 <div className="assistant-profile">
                   <span className="avatar">
-                    <img src="/jeongchaegi.svg" alt="바름이" width={40} height={40} />
+                    <img src="/jeongchaegi.svg?v=motion1" alt={busy ? "답변을 준비하는 바름이" : "손을 흔드는 바름이"} width={64} height={64} style={{transition:"transform .4s ease",transform:busy?"rotate(-7deg)":"rotate(0)"}} />
                   </span>
                   <div>
                     <strong>
@@ -1018,7 +1018,7 @@ export default function FundSeaExperience() {
                         {m.role === "assistant" && !m.followUpHead && (
                           <div className="assistant-head">
                             <span className="mini-avatar">
-                              <img src="/jeongchaegi.svg" alt="" width={28} height={28} />
+                              <img src="/jeongchaegi.svg?v=motion1" alt="" width={28} height={28} />
                             </span>
                             <span className="message-name">
                               바름이 <span>{m.source?.replace(/^OpenAI.*$|^Ollama.*$/,"인공지능 상담") || "바른자금 기본 진단"}</span>
@@ -1091,7 +1091,7 @@ export default function FundSeaExperience() {
                     {busy && messages[messages.length - 1]?.role === "user" && (
                       <div className="thinking-bubble" role="status">
                         <span className="mini-avatar">
-                          <img src="/jeongchaegi.svg" alt="" />
+                          <img src="/jeongchaegi.svg?v=motion1" alt="" />
                         </span>
                         <div className="thinking">
                           <span />

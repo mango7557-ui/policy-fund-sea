@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <style>
+    .bareum-hand{transform-origin:108px 188px;animation:wave 5s ease-in-out infinite}
+    .bareum-eye{transform-box:fill-box;transform-origin:center;animation:blink 5.7s infinite}
+    .bareum-spark{animation:spark 3s ease-in-out infinite;transform-origin:298px 135px}
+    @keyframes wave{0%,12%,40%,100%{transform:rotate(0)}18%,30%{transform:rotate(12deg)}24%,36%{transform:rotate(-9deg)}}
+    @keyframes blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+    @keyframes spark{0%,100%{opacity:.8;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
   <defs>
     <!-- 배경 광채 -->
     <radialGradient id="bgGlow" cx="50%" cy="48%" r="50%">
@@ -67,7 +76,7 @@
   <ellipse cx="180" cy="316" rx="76" ry="12" fill="#93C5FD" fill-opacity="0.45" />
 
   <!-- ================= 오른팔 (반갑게 손 흔드는 포즈) ================= -->
-  <g filter="url(#softShadow)">
+  <g class="bareum-hand" filter="url(#softShadow)">
     <path d="M108 188 C84 185, 72 165, 68 140" stroke="url(#limbBlue)" stroke-width="18" stroke-linecap="round" fill="none" />
     <!-- 손바닥 및 손가락 -->
     <circle cx="67" cy="133" r="12" fill="url(#limbBlue)" />
@@ -121,18 +130,21 @@
   <path d="M143 119 C149 114, 159 114, 165 118" stroke="#60A5FA" stroke-width="5.5" stroke-linecap="round" />
   <path d="M197 118 C203 114, 213 114, 219 119" stroke="#60A5FA" stroke-width="5.5" stroke-linecap="round" />
 
+  <g class="bareum-eye">
   <!-- 왼쪽 눈 -->
   <circle cx="155" cy="144" r="19" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
   <circle cx="156" cy="144" r="13.5" fill="url(#eyeIris)" />
   <circle cx="151" cy="139" r="4.2" fill="#FFFFFF" />
   <circle cx="161" cy="149" r="2" fill="#93C5FD" fill-opacity="0.8" />
 
+  </g><g class="bareum-eye">
   <!-- 오른쪽 눈 -->
   <circle cx="207" cy="144" r="19" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
   <circle cx="206" cy="144" r="13.5" fill="url(#eyeIris)" />
   <circle cx="201" cy="139" r="4.2" fill="#FFFFFF" />
   <circle cx="211" cy="149" r="2" fill="#93C5FD" fill-opacity="0.8" />
 
+  </g>
   <!-- 귀엽고 다정한 미소 입 -->
   <path d="M171 169 Q181 178 191 169" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round" fill="none" />
   <path d="M173 170 Q181 176 189 170" stroke="#F87171" stroke-width="1.8" stroke-linecap="round" fill="none" />
@@ -152,7 +164,7 @@
   </g>
 
   <!-- ================= 왼손 위 3D 반짝이 AI 말풍선 ================= -->
-  <g filter="url(#bubbleGlow)">
+  <g class="bareum-spark" filter="url(#bubbleGlow)">
     <rect x="268" y="106" width="60" height="44" rx="20" fill="url(#bubbleGrad)" />
     <path d="M282 148 L275 159 L293 149 Z" fill="#2563EB" />
     <!-- 큰 반짝이 별(✦) -->
