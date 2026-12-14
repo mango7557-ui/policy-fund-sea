@@ -135,7 +135,7 @@ export default function LearningAdmin() {
       <a className="admin-back" href={homeHref}><ArrowLeft size={15} /> 상담 화면으로 돌아가기</a>
     </aside>
     <div className="admin-main">
-      <header className="admin-topbar"><div>워크스페이스 <span>/</span> <strong>{current.name}</strong></div><div><span className={`storage-badge ${server ? "connected" : ""}`}>{server ? "서버 연결" : "로컬 저장"}</span><ThemeToggle /></div></header>
+      <header className="admin-topbar"><div>워크스페이스 <span>/</span> <strong>{current.name}</strong></div><div><span className={`storage-badge ${server ? "connected" : ""}`}>{tab === "briefing" ? "서버 게시 관리" : server ? "서버 연결" : "로컬 저장"}</span><ThemeToggle /></div></header>
       <main className="admin-content" id="admin-content" tabIndex={-1}>
         <div className="admin-page-heading"><div><span className="mini-label">바름이 학습실</span><h1>{current.name === "학습 지식" ? "좋은 답변은, 좋은 기준에서." : current.name}</h1><p>{current.detail}</p></div>{tab === "knowledge" && <button className="admin-primary" onClick={() => setEditing(newEntry())}><Plus size={17} /> 지식 등록</button>}</div>
         {error && <div className="admin-notice error" role="alert"><CircleHelp size={16} /><span>{error}</span><button aria-label="오류 닫기" onClick={() => setError("")}><X size={15} /></button></div>}

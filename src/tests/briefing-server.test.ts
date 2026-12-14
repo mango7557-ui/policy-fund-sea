@@ -19,5 +19,6 @@ describe('persistent briefing publication',()=>{
   expect((await (await briefingRequest(req('GET',undefined,'test-key',true))).json()).cards.some((v:{id:string})=>v.id===card.id)).toBe(true);
   expect(fs.existsSync(path.join(root,'briefings','backup-1.json'))).toBe(true);
  });
+ it('supports authenticated JSON requests through the existing public proxy',async()=>{const request=new NextRequest(url,{method:'POST',headers:{origin:'https://barunfund.kr','content-type':'application/json'},body:JSON.stringify({adminToken:'test-key',action:'list'})});const r=await briefingRequest(request);expect(r.status).toBe(200);expect((await r.json()).source).toBe('server');});
  it('rejects invalid and oversized images without altering stored data',async()=>{const initial=await (await briefingRequest(req())).json();const response=await briefingRequest(req('POST',{revision:0,card:{title:'x',date:'2026-12-14',body:'test',src:'data:image/png;base64,aGVsbG8=',published:true}}));expect(response.status).toBe(400);expect((await (await briefingRequest(req())).json()).revision).toBe(initial.revision);});
 });
