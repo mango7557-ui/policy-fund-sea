@@ -212,6 +212,7 @@ export default function FundSeaExperience() {
   const [aiEngine, setAiEngine] = useState<"ollama" | "gemini">("ollama");
   const [ollamaModel, setOllamaModel] = useState<string>("qwen2.5:7b");
   const [geminiModel, setGeminiModel] = useState<string>("gemini-3-flash-preview");
+  const [openAIConfigured,setOpenAIConfigured] = useState(false);
   const [aiConnected, setAiConnected] = useState(false);
   const [customApiKey, setCustomApiKey] = useState<string>("");
   const [evolution, setEvolution] = useState<JeongchaegiEvolutionState>(
@@ -285,8 +286,13 @@ export default function FundSeaExperience() {
           const ct = res.headers.get("content-type") || "";
           if (res.ok && ct.includes("application/json")) {
             const info = await res.json();
+            if (!disposed && info?.provider==='openai' && info.configured) {
+              setOpenAIConfigured(true);
+              return;
+            }
             if (!disposed && info?.connected) {
               setAiConnected(true);
+              setOpenAIConfigured(false);
               if (info.ollamaModel) setOllamaModel(String(info.ollamaModel));
               if (info.geminiModel) setGeminiModel(String(info.geminiModel));
               if (info.ollamaAvailable) setAiEngine("ollama");
@@ -562,13 +568,18 @@ export default function FundSeaExperience() {
           }
           return { text, source, links: fallback.references, streamed: true };
         }
+        if (!res.ok && contentType.includes("application/json")) {
+          const issue=await res.json();
+          if(issue.provider==="openai") {setAiConnected(false);return {text:issue.error || "상담 연결을 확인해 주세요.",source:"AI 상담 연결 안내",links:[]};}
+        }
         if (res.ok && contentType.includes("application/json")) {
           const data = await res.json();
           if (data && typeof data.text === "string") {
+            setOpenAIConfigured(data.provider === "openai");
             setAiConnected(
-              data.provider === "ollama" || data.provider === "gemini"
+              data.provider === "openai" || data.provider === "ollama" || data.provider === "gemini"
             );
-            if (data.provider === "ollama" && data.model) {
+            if ((data.provider === "openai" || data.provider === "ollama") && data.model) {
               setOllamaModel(String(data.model));
             } else if (data.provider === "gemini" && data.model) {
               setGeminiModel(String(data.model));
@@ -673,7 +684,7 @@ export default function FundSeaExperience() {
     let source = "바른자금 기본 진단";
     const shortAnswer = /^(네|예|응|아니요?|아뇨|있어요|없어요|잘 모르겠어요|개인|법인|운영)(?:이요|요)?[.!~\s]*$/.test(message.trim())
       || nextQuestion(answers)?.choices.some(choice => choice.label === message.trim());
-    if (!shortAnswer && aiConnected && aiEngine === "ollama" && nextQuestion(updated)) {
+    if (!shortAnswer && (aiConnected || openAIConfigured) && aiEngine === "ollama" && nextQuestion(updated)) {
       for (const url of await chatEndpoints()) {
         try {
           const res = await fetch(url, {
@@ -684,8 +695,9 @@ export default function FundSeaExperience() {
           });
           if (!res.ok) continue;
           const data = await res.json();
-          if (data.provider === "ollama" && typeof data.text === "string" && data.text.trim()) {
-            const guided = guidedReply(data.text, updated, messages.filter(m=>m.role==="assistant").map(m=>m.text));
+          if ((data.provider === "openai" || data.provider === "ollama") && typeof data.text === "string" && data.text.trim()) {
+            if(data.provider==="openai"){setOpenAIConfigured(true);setAiConnected(true);}
+            const guided = data.provider === "openai" ? data.text : guidedReply(data.text, updated, messages.filter(m=>m.role==="assistant").map(m=>m.text));
             if (guided !== formatHumanFollowUpQuestion(updated)) {
               text = guided;
               source = data.source;
@@ -901,6 +913,8 @@ export default function FundSeaExperience() {
                   </button>
                   {customApiKey.trim().startsWith("AIza") ? (
                     <span className="chat-mode-label">Gemini</span>
+                  ) : openAIConfigured ? (
+                    <span className="chat-mode-label">{aiConnected ? "GPT-5.4-mini" : "GPT-5.4-mini · 연결 확인 전"}</span>
                   ) : aiConnected ? (
                     <button
                       type="button"
@@ -1578,7 +1592,7 @@ export default function FundSeaExperience() {
                   ? "대화 화면은 새로고침하면 초기화됩니다. 상담에서 추출한 기억과 선호 말투는 이 브라우저에 저장되어 다음 상담에 활용됩니다. AI 연결 시 입력 내용과 상담 기억이 해당 AI 제공자에게 전달됩니다. 상담 메모는 기기에 내려받을 수 있습니다."
                   : modal === "연간 BASIC" ? "연 99,000원으로 설계한 상품입니다. 무료진단이나 19,000원 기본 리포트 후 이용하며, 검증된 맞춤공고와 분기 재진단을 제공합니다. 기본 리포트 제공 횟수와 할인은 출시 시 확정합니다. 59,000원 정밀전략 리포트와 실행컨설팅은 별도입니다. 현재 자동 알림과 결제는 준비 중입니다."
                   : modal === "서비스 이용 안내"
-                  ? "현재는 질문은행과 AI(Qwen 2.5 / Gemini)를 결합한 대화형 사전 안내 버전입니다. 실시간 정책조회, 금융기관 접수 및 결제는 연결되어 있지 않습니다. 결과를 실제 신청에 활용하기 전 공식 공고와 기업 자료를 확인해야 합니다."
+                  ? "현재는 질문은행과 AI를 결합한 대화형 사전 안내 버전입니다. 실시간 정책조회, 금융기관 접수 및 결제는 연결되어 있지 않습니다. 결과를 실제 신청에 활용하기 전 공식 공고와 기업 자료를 확인해야 합니다."
                   : `${modal}은 ${
                       modal === "맞춤 방향 진단"
                         ? "19,000원 · 접수 후 영업일 1일 이내"
