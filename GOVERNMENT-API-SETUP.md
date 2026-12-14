@@ -1,16 +1,18 @@
-# 정부 API 연결 안내 · 2026-11-30
+# 정부 API 연결 안내 · 2026-12-14
 
 ## 현재 상태
 
-기업마당·K-Startup 공고 수집, 관리자 연결 테스트, 국세청 사업자 상태 조회 코드가 준비되었습니다. 사용자가 아직 인증키를 발급하지 않았으므로 운영 데이터 조회·정기 수집 성공은 미검증입니다. 서버 배포도 별도 확인이 필요합니다.
+공공데이터포털에서 기업마당·K-Startup·국세청 활용승인을 확인했습니다. 기업마당은 공식 미리보기에서 실제 공고 JSON 응답을 확인했습니다. 운영 서버 설치와 관리자 화면 검증, 공고 저장·정기 수집은 별도로 확인해야 합니다. 신청 승인만으로 홈페이지 연결 완료를 뜻하지 않습니다.
 
 ## 활용 신청
 
-- 기업마당 지원사업정보 API: https://www.bizinfo.go.kr/apiDetail.do?id=bizinfoApi → 사용신청
+- 기업마당 공고 API: https://www.data.go.kr/data/15157820/openapi.do → 활용신청 (승인 완료)
 - K-Startup 조회서비스: https://www.data.go.kr/data/15125364/openapi.do → 활용신청
 - 국세청 사업자등록정보 진위확인 및 상태조회: https://www.data.go.kr/data/15081808/openapi.do → 활용신청
 
 공공데이터포털 키가 같아도 각 서비스 활용승인이 필요합니다. 서버에는 디코딩된 일반 인증키를 입력합니다. 키는 채팅·GitHub·공개 프런트엔드에 넣지 않습니다.
+
+기업마당 호출 주소는 `https://apis.data.go.kr/1421000/bizinfo/pblancBsnsService`입니다. `serviceKey`, `dataType=json`, `pageNo`, `numOfRows`를 사용합니다. 기존 기업마당 자체 발급 키(`crtfcKey`)와 혼용하지 않습니다. 새 응답은 `response.header.resultCode=00`, `response.body.items.item` 형식입니다. 날짜의 하이픈, `hashtags` 필드, 만료되는 첨부파일 서명을 처리합니다.
 
 ## 서버 설정
 

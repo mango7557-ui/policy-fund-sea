@@ -2,7 +2,7 @@ import { parseBizinfo } from './bizinfo.mjs';
 import { parseKstartup } from './kstartup.mjs';
 export const providers = {
   bizinfo: {key:'BIZINFO_API_KEY', enabled:'BAREUN_BIZINFO_ENABLED', parse:parseBizinfo,
-    url(key,page) { const u=new URL('https://www.bizinfo.go.kr/uss/rss/bizinfoApi.do');u.search=new URLSearchParams({crtfcKey:key,dataType:'json',pageUnit:'100',pageIndex:String(page)}).toString();return u; }},
+    url(key,page) { const u=new URL('https://apis.data.go.kr/1421000/bizinfo/pblancBsnsService');u.search=new URLSearchParams({serviceKey:key,dataType:'json',numOfRows:'100',pageNo:String(page)}).toString();return u; }},
   kstartup: {key:'KSTARTUP_API_KEY', enabled:'BAREUN_KSTARTUP_ENABLED', parse:parseKstartup,
     url(key,page,phase='Y') { const u=new URL('https://apis.data.go.kr/B552735/kisedKstartupService02/getAnnouncementInformation02');u.search=new URLSearchParams({serviceKey:key,page:String(page),perPage:'100',returnType:'json','cond[rcrt_prgs_yn::EQ]':phase}).toString();return u; }}
 };
