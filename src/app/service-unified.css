@@ -1,0 +1,60 @@
+/* Shared service surfaces matching the supplied FigCraft homepage. */
+html[data-theme="light"] :is(.workspace,.briefing,.notice-board) { --service-blue:#175be8; --service-ink:#132d4d; --service-muted:#5b6d80; --service-line:#dce6f3; --service-tint:#f2f6ff; }
+.workspace-label { margin-top:32px; padding:20px 0; letter-spacing:0; }
+html[data-theme="light"] .workspace-label { color:#132d4d; }
+.workspace-label > span:first-child { font-size:22px; font-weight:750; }
+.workspace-label p { font-size:15px; }
+html[data-theme="light"] .workspace-label i { background:#175be8; }
+.workspace { gap:24px; align-items:stretch; }
+html[data-theme="light"] .workspace .sea-chat { background:#fff!important; border:1px solid #dce6f3!important; border-radius:20px!important; box-shadow:0 8px 28px #10274907!important; overflow:hidden; }
+html[data-theme="light"] .workspace .chat-top { background:#f4f7fd!important; border-bottom:1px solid #e0e8f3; padding:24px; }
+.workspace .assistant-profile strong { font-size:20px; }.workspace .assistant-profile small { font-size:14px!important; line-height:1.6; }.workspace .chat-top .icon-button { min-width:44px; min-height:44px; border-radius:9px; }
+html[data-theme="light"] .workspace :is(.avatar,.mini-avatar) { background:#eaf1ff!important; border-color:#d5e2f7!important; }
+html[data-theme="light"] .workspace .chat-welcome { color:#132d4d; }
+.workspace .chat-welcome { padding:36px 28px; }.workspace .chat-welcome h2 { font-size:clamp(23px,2.3vw,30px); line-height:1.45; letter-spacing:-.04em; }.workspace .chat-welcome p { font-size:16px; line-height:1.8; }
+html[data-theme="light"] .workspace .starter-grid button,html[data-theme="light"] .workspace .nbq-panel button { background:#fff!important; border:1px solid #d7e4f7!important; color:#254b7b!important; border-radius:12px!important; min-height:46px; padding:12px 16px; font-size:15px!important; }
+html[data-theme="light"] .workspace .starter-grid button:hover,html[data-theme="light"] .workspace .nbq-panel button:hover { background:#edf4ff!important; border-color:#93b5ed!important; }
+.workspace .sea-message .bubble-row > p { font-size:18px!important; line-height:1.8; padding:18px 22px; border-radius:16px; }
+html[data-theme="light"] .workspace .sea-message.assistant .bubble-row > p { background:#f2f6fc!important; color:#163554!important; }
+html[data-theme="light"] .workspace .sea-message.user .bubble-row > p { background:#175be8!important; color:#fff!important; }
+html[data-theme="light"] .workspace .message-name { color:#2359a8!important; }.workspace .bubble-meta { font-size:13px!important; }
+.workspace .composer-wrap { padding:16px 24px 20px; }
+html[data-theme="light"] .workspace .sea-composer { background:#fff!important; border:1px solid #b9ceec!important; border-radius:14px!important; box-shadow:0 0 0 4px #f3f7ff; }
+.workspace .sea-composer textarea { font-size:17px!important; line-height:1.6; min-width:0; }
+html[data-theme="light"] .workspace .sea-composer .send-button { background:#175be8!important; color:#fff!important; border-radius:10px; min-width:44px; min-height:44px; }
+.workspace .composer-note { font-size:13px!important; line-height:1.7; margin-top:14px; }
+html[data-theme="light"] .workspace .journey-card { background:#f2f6ff!important; border:1px solid #dce6f3!important; border-radius:20px!important; color:#132d4d!important; padding:28px; }
+.workspace .journey-card h2 { font-size:28px; line-height:1.45; letter-spacing:-.04em; }.workspace .journey-intro,.workspace .journey-steps small { font-size:14px!important; line-height:1.7; }
+html[data-theme="light"] .workspace .journey-progress > div,html[data-theme="light"] .workspace .journey-steps .current > span { background:#175be8!important; color:#fff!important; }
+html[data-theme="light"] .workspace .journey-tip { background:#e5edfb!important; border-radius:12px; }
+html[data-theme="light"] .workspace .save-button { color:#1756bc!important; border-color:#cbdcf6!important; border-radius:10px; min-height:44px; }
+/* A4 briefing covers and the full-text reader retain all current controls. */
+html[data-theme="light"] .briefing { --brief-line:#dce6f3; background:#f7f9fd; color:#132d4d; border:1px solid #e1e9f5; border-radius:20px; padding:32px; margin-block:40px; }
+.briefing-head h2 { font-size:clamp(25px,2.6vw,34px); font-weight:750; }.briefing-head p { font-size:16px; }
+html[data-theme="light"] .briefing :is(button,.briefing-file) { min-height:44px; border-color:#d4e1f4; color:#2458a7; border-radius:10px; background:#fff; }
+.briefing-status:empty { display:none; }
+.briefing-tools { background:#fff; padding:18px 20px; border:1px solid #e0e8f3; border-radius:12px; }.briefing-tools label { font-size:14px; }.briefing-tools input { height:48px; font-size:16px; border-color:#cad9ee; border-radius:9px; }
+html[data-theme="light"] .briefing .briefing-card { border-color:#dce6f3; border-radius:14px; box-shadow:none; }.briefing .briefing-card-copy { padding:22px; }.briefing .briefing-card h3 { color:inherit; font-size:21px; line-height:1.5; }
+html[data-theme="light"] .briefing .briefing-text-cover { background:#eaf1ff; color:#173b73; }.briefing .briefing-text-cover span:first-child { color:#215ec1; border-color:#aac7f6; }.briefing .briefing-text-cover strong { font-size:clamp(25px,2.5vw,34px); }
+html[data-theme="light"] .briefing-meta span { background:#eaf1ff; color:#235bc0; }.briefing .briefing-read { border:1px solid #ccdcf5; padding:12px 15px; font-size:15px; color:#175be8!important; }.briefing .briefing-more { padding:12px 24px; border:1px solid #c8d8f1; font-size:16px; }
+.briefing-dialog > header { background:#f3f7ff; border-color:#dae5f4; }.briefing-dialog button { min-height:44px; border:1px solid #cadbf2; background:#fff; color:#1b4d97; border-radius:9px; padding:10px 14px; font:inherit; }.briefing-dialog { border:1px solid #dce6f3; }.briefing-reader h2 { color:#132d4d; }.briefing-body { color:#2d455e; }
+/* Notice search adopts the same pale-blue panels and primary blue action. */
+html[data-theme="light"] .notice-board { --notice-ink:#132d4d; --notice-green:#175be8; --notice-muted:#5b6d80; }
+html[data-theme="light"] .notice-board .notice-search-panel { background:#f1f6ff; border:1px solid #dce6f3; border-radius:16px; color:#132d4d; }
+html[data-theme="light"] .notice-search-intro strong,html[data-theme="light"] .notice-search-fields label > span { color:#132d4d; }html[data-theme="light"] .notice-search-intro > span { color:#5b6d80; }
+html[data-theme="light"] .notice-board .notice-refresh { background:#175be8; color:#fff; }html[data-theme="light"] .notice-board .notice-refresh:hover { background:#1048bd; }
+html[data-theme="light"] .notice-month { background:#eaf1ff; color:#2359ad; }
+html[data-theme="light"] .notice-board .notice-landscape-card { border-color:#dce6f3; border-top-color:#9ab9ef; border-radius:12px; }
+html[data-theme="light"] .notice-board .notice-landscape-card:hover { background:#f3f7ff; border-color:#719ee9; }.notice-card-top > span:first-child { color:#2a5daa; }
+.notice-navigation button:hover { background:#edf4ff; border-color:#9ab9ef; }
+:is(.briefing,.notice-board,.workspace) :is(button,a,input,textarea):focus-visible { outline:3px solid #5088e4; outline-offset:3px; }
+@media(max-width:1000px) { .workspace { grid-template-columns:minmax(0,1fr); }.workspace .journey-card { padding:24px; }.workspace .journey-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }.workspace .journey-steps li::after { display:none; } }
+@media(max-width:600px) {
+ .workspace-label { margin-top:24px; gap:10px; flex-wrap:wrap; }.workspace-label > span:first-child { font-size:21px; }.workspace-label > span:last-child { font-size:13px; }
+ .workspace { min-width:0; gap:18px; }html[data-theme="light"] .workspace .sea-chat,html[data-theme="light"] .workspace .journey-card { border-radius:16px!important; }
+ .workspace .chat-top { padding:18px 14px!important; gap:12px!important; flex-wrap:wrap; }.workspace .chat-top > div:last-child { margin-left:auto; flex-wrap:wrap; }.workspace .assistant-profile strong { font-size:18px; }.workspace .assistant-profile small { font-size:13px!important; }.workspace .chat-welcome { padding:28px 16px; }.workspace .chat-welcome h2 { font-size:24px; }.workspace .chat-welcome p { font-size:15px; }
+ .workspace .chat-stream { min-height:280px; max-height:65dvh; }.workspace .sea-message .bubble-row > p { font-size:16px!important; line-height:1.8; padding:14px 16px; max-width:100%; }.workspace .composer-wrap { padding:12px 14px 16px; }.workspace .sea-composer textarea { font-size:16px!important; }.workspace .composer-note { font-size:12px!important; }.workspace .journey-steps { grid-template-columns:1fr; }.workspace .journey-card h2 { font-size:24px; }.workspace .nbq-panel { flex-wrap:wrap; }
+ html[data-theme="light"] .briefing { padding:22px 16px; margin-block:30px; border-radius:16px; }.briefing-head { gap:16px; }.briefing-head h2 { font-size:25px; }.briefing-head p { font-size:15px; }.briefing-head > button { align-self:flex-start; padding:10px 15px; font-size:14px; }.briefing-tools { padding:16px; margin-block:20px; }.briefing-grid { gap:20px; }.briefing .briefing-card-copy { padding:20px; }.briefing-excerpt { font-size:15px; }.briefing-footnote { font-size:13px; }.briefing-dialog { width:calc(100% - 20px); max-height:92dvh; border-radius:14px; }.briefing-dialog>header { gap:8px; font-size:14px; }.briefing-reader { padding:22px 18px; }.briefing-body { font-size:16px; line-height:1.85; }.briefing-actions button { flex:1; }
+ .notice-board { padding-block:28px; }.notice-heading { gap:12px; }.notice-board .notice-heading h2 { font-size:25px; }.notice-heading p { font-size:15px!important; }.notice-month { font-size:12px; }.notice-search-panel { padding:20px 16px; }.notice-search-fields input { font-size:16px; }.notice-warning { font-size:13px!important; }.notice-card-agency { font-size:14px; }
+}
+@media(prefers-reduced-motion:reduce) { .workspace *, .briefing *, .notice-board * { scroll-behavior:auto!important; } }

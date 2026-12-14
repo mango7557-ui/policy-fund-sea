@@ -5,6 +5,7 @@ import "./admin.css";
 import "./maritime.css";
 import "./landing-entry.css";
 import "./landing-details.css";
+import "./service-unified.css";
 
 export const metadata: Metadata = {
   title: "바른자금 | 기업 자금조달 진단과 상담",
