@@ -694,7 +694,7 @@ export default function FundSeaExperience() {
     });
     const context = "\n[바름이 상담 진행 정보] 이미 확인한 답: "+facts.join(" / ")+
       "\n다음 진단 질문은 별도로 표시됩니다."+
-      "\n방금 말에 친근한 존댓말로 짧게 답하세요. 궁금한 점부터 설명하고 인사나 위로를 반복하지 마세요. 이미 확인한 답만 바탕으로 지금 상황에 맞는 한 문장으로 응답하세요. 확인 요청이나 질문, 다음 단계 예고는 생략하세요. 이름은 바름이입니다.";
+      "\n방금 말에 친근한 존댓말로 짧게 답하세요. 궁금한 점부터 설명하고 인사나 위로를 반복하지 마세요. 이미 확인한 답만 바탕으로 지금 상황에 맞는 한 문장으로 응답하세요. 확인 요청이나 질문, 다음 단계 예고는 생략하세요. 이름은 바름이입니다. 어려운 영어, 줄임말, 영문 약어, 내부 시스템 이름은 쓰지 마세요. FDSS는 자금 진단 기준, OCR은 서류 읽기처럼 쉬운 한국어로 풀어 설명하세요. 기술 설명보다 대표님이 할 일을 일상적인 말로 안내하세요.";
     for (const url of await chatEndpoints()) {
       try {
         const res = await fetch(url, {
@@ -942,7 +942,7 @@ export default function FundSeaExperience() {
                   {customApiKey.trim().startsWith("AIza") ? (
                     <span className="chat-mode-label">Gemini</span>
                   ) : openAIConfigured ? (
-                    <span className="chat-mode-label">{aiConnected ? "GPT-5.4-mini" : "GPT-5.4-mini · 연결 확인 전"}</span>
+                    <span className="chat-mode-label">{aiConnected ? "인공지능 상담 연결됨" : "상담 연결 확인 중"}</span>
                   ) : aiConnected ? (
                     <button
                       type="button"
@@ -1021,7 +1021,7 @@ export default function FundSeaExperience() {
                               <img src="/jeongchaegi.svg" alt="" width={28} height={28} />
                             </span>
                             <span className="message-name">
-                              바름이 <span>{m.source?.replace(/^Ollama \((.*)\)$/, "$1") || "바른자금 기본 진단"}</span>
+                              바름이 <span>{m.source?.replace(/^OpenAI.*$|^Ollama.*$/,"인공지능 상담") || "바른자금 기본 진단"}</span>
                             </span>
                           </div>
                         )}

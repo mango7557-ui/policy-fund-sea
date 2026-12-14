@@ -474,5 +474,6 @@ export function reportReadiness(tier: "L1" | "L2" | "L3", dataReady: boolean, po
 }
 
 export function consultationWording(text: string): string {
+  for (const [term,plain] of Object.entries({"FDSS":"자금 진단 기준","LLM":"대화형 인공지능","OCR":"서류의 글자 자동 읽기","API":"정보 연결 기능","DSCR":"대출 상환 여력","EBITDA":"이자·세금·감가상각비를 빼기 전 이익","R&D":"연구개발","B2B":"기업 간 거래","B2C":"소비자 대상 거래","AI":"인공지능"})) text=text.replace(new RegExp("\\b"+term+"\\b","gi"),plain);
   return text.replace(/(?<![가-힣A-Za-z0-9])돈(?=(?:으로|처럼|까지|부터|이라|이에|이었|이|을|은|도|만|에|과)?(?:[\s.,!?…)"'”]|$))/gu, "자금");
 }
