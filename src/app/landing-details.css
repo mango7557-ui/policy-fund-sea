@@ -225,3 +225,27 @@ html[data-theme] .bubble-meta, html[data-theme] .composer-note {
 @media(max-width:600px){.briefing-grid{grid-template-columns:1fr}.briefing-head,.briefing-tools{align-items:stretch;flex-direction:column}.briefing-tools label{width:100%}.briefing-tools p{margin:0}.briefing-dialog>header{padding:12px}.briefing-head>button{align-self:start}}
 @media print{body:has(.briefing-dialog[open]) *{visibility:hidden}body:has(.briefing-dialog[open]) .briefing-dialog,body:has(.briefing-dialog[open]) .briefing-dialog *{visibility:visible}.briefing-dialog[open]{position:absolute;inset:0;max-height:none;width:100%;overflow:visible;border-radius:0}.briefing-dialog>header,.briefing-dialog .briefing-actions{display:none}.briefing-reader{padding:0}.briefing-reader>img{max-height:250mm;object-fit:contain;break-after:page}.briefing-body{font-size:12pt;line-height:1.7}}
 .briefing-admin-layout{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:20px}.briefing-admin-layout nav{display:flex;flex-direction:column;gap:10px}.briefing-admin-layout nav button{text-align:left}.briefing-admin-layout fieldset{min-width:0}.briefing-fields select{padding:12px;font:inherit}@media(max-width:700px){.briefing-admin-layout{grid-template-columns:1fr}}
+
+/* Official notices: two rows of A4 landscape cards, five columns on desktop. */
+.notice-board { min-width: 0; }
+.notice-navigation { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:24px 0 14px; font-weight:700; }
+.notice-navigation small { margin-left:12px; font-size:14px; font-weight:400; }
+.notice-navigation > div { display:flex; gap:8px; }
+.notice-navigation button { width:44px; height:44px; border:1px solid #cbd9d6; border-radius:50%; background:#fff; color:#123458; font-size:22px; cursor:pointer; }
+.notice-navigation button:hover { background:#e9f5ee; border-color:#19834b; }
+.notice-card-rail { display:grid; grid-template-rows:repeat(2,auto); grid-auto-flow:column; grid-auto-columns:86%; gap:16px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:4px 2px 18px; scrollbar-width:thin; scrollbar-color:#7fae9e #edf3f1; }
+.notice-board .notice-landscape-card { aspect-ratio:297/210; box-sizing:border-box; min-width:0; padding:14px; display:flex; flex-direction:column; gap:8px; scroll-snap-align:start; border:1px solid #cfddd9; border-radius:14px; background:linear-gradient(145deg,#fff 65%,#eff8f1); color:#153453; text-decoration:none; box-shadow:0 3px 10px #12345808; transition:border-color .18s,box-shadow .18s; }
+.notice-board .notice-landscape-card:hover { border-color:#16854c; box-shadow:0 5px 16px #12345815; }
+.notice-card-top { display:flex; justify-content:space-between; align-items:center; color:#24704c; font-size:13px; font-weight:600; line-height:1.3; }
+.notice-board .notice-landscape-card h3 { font-size:clamp(15px,1.1vw,18px); line-height:1.4; font-weight:700; margin:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.notice-card-agency { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; line-height:1.4; color:#526575; }
+.notice-card-bottom { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px; border-top:1px solid #dde8e2; font-size:13px; line-height:1.3; font-weight:600; }
+.notice-landscape-card:focus-visible,.notice-card-rail:focus-visible,.notice-navigation button:focus-visible { outline:3px solid #218956; outline-offset:2px; }
+@media(min-width:600px) { .notice-card-rail { grid-auto-columns:calc((100% - 16px)/2); } }
+@media(min-width:900px) { .notice-card-rail { grid-auto-columns:calc((100% - 32px)/3); } }
+@media(min-width:1200px) { .notice-card-rail { grid-auto-columns:calc((100% - 64px)/5); } .notice-board .notice-landscape-card { padding:12px; gap:6px; } }
+@media(max-width:599px) { .notice-navigation small { display:block; margin:4px 0 0; } }
+[data-theme="dark"] .notice-board .notice-landscape-card { background:linear-gradient(145deg,#19394c,#204b48); color:#f2f7fa; border-color:#4b716c; }
+[data-theme="dark"] .notice-card-top,[data-theme="dark"] .notice-card-agency { color:#b9dacb; }
+@media(prefers-reduced-motion:reduce) { .notice-landscape-card { transition:none; } }
+@media(min-width:1200px) { .notice-board .notice-landscape-card { padding:10px; gap:5px; overflow:hidden; } .notice-board .notice-landscape-card h3 { -webkit-line-clamp:2; font-size:15px; line-height:1.35; } .notice-card-bottom { padding-top:6px; } }

@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { memberClient as db } from "../member-client";
 import { isCurrentNotice, matchesNotice, Notice, safeOfficialLink, koreaDate } from "../engines/notices";
 import {usesPublicPages} from '../public-site.mjs';
 type PublicNotice=Notice & {firstSeen?:string;lastSeen?:string};
 export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initialRegion?: string; initialSector?: string }) {
  const heading=useId();const [rows,setRows]=useState<PublicNotice[]>([]);const [verified,setVerified]=useState<Notice[]>([]);
+ const rail=useRef<HTMLDivElement>(null);
+ const move=(direction:number)=>{const el=rail.current;if(el)el.scrollBy({left:direction*(el.clientWidth+16),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
  const [region,setRegion]=useState(initialRegion),[sector,setSector]=useState(initialSector);
  const [message,setMessage]=useState('이번 달 공고를 확인하고 있어요.');
  const [revision,setRevision]=useState(0),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false);
@@ -28,7 +30,7 @@ export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initia
  },[revision]);
  const manual=verified.filter(n=>isCurrentNotice(n));const officialUrls=new Set(manual.map(n=>n.source_url));
  const visible:PublicNotice[]=[...manual,...rows.filter(n=>!officialUrls.has(n.source_url))].filter(n=>matchesNotice(n,region.trim(),sector.trim()));
- return <section className="document-tools" aria-labelledby={heading}>
+ return <section className="document-tools notice-board" aria-labelledby={heading}>
   <h2 id={heading}>우리 기업에 맞는 공고 찾아보기</h2>
   <p>이번 달 접수 가능한 공식 공고를 자동으로 모아 보여드려요. 자동 수집 자료이며, 신청 자격과 예산 소진 여부는 원문에서 확인해 주세요.</p>
   <div className="admin-toolbar"><label>사업장 지역<input value={region} onChange={e=>setRegion(e.target.value)} placeholder="예: 서울" maxLength={80}/></label>
@@ -37,10 +39,16 @@ export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initia
   <p role="status">{message}</p>
   <p>방문할 때 자동 확인하고, 새 자료는 최대 1시간 간격으로 가져옵니다. 마감되거나 수집 목록에서 제외된 공고는 1개월 보관 후 자동 삭제합니다. 지역·업종 정보가 없는 공고도 표시되므로 원문을 확인해 주세요.</p>
   {loaded&&!visible.length&&<p>현재 조건에 맞는 이번 달 공고가 없습니다.</p>}
-  <div className="question-results">{visible.slice(0,200).map(n=><article key={n.id} className="admin-panel"><h3>{n.title}</h3><p>{n.institution} · {n.regions.join(', ')||'지역 조건 원문 확인'}</p><p>{n.summary}</p>
-   <p>접수 기간 · {n.starts_on||'시작일 원문 확인'} ~ {n.ends_on||'예산 소진 등 종료조건 확인'}</p><p>{n.status==='verified'?`담당자 확인 완료 · ${n.verified_at?.slice(0,10)}`:`공식기관 자동 수집 · 확인일 ${n.lastSeen} · 담당자 검증 전`}</p>
-   {safeOfficialLink(n.source_url)&&<a href={safeOfficialLink(n.source_url)!} target="_blank" rel="noopener noreferrer">공식 공고와 신청 조건 확인</a>}
-  </article>)}</div>{visible.length>200&&<p>조회 결과 중 200건을 표시합니다. 지역 조건으로 좁혀 주세요.</p>}
+  {!!visible.length&&<><div className="notice-navigation"><span>공고 {visible.length}건 <small>옆으로 넘겨 살펴보세요</small></span><div>
+   <button type="button" aria-label="이전 공고 보기" aria-controls={heading+'-cards'} onClick={()=>move(-1)}>←</button>
+   <button type="button" aria-label="다음 공고 보기" aria-controls={heading+'-cards'} onClick={()=>move(1)}>→</button>
+  </div></div><div ref={rail} id={heading+'-cards'} className="notice-card-rail" role="region" aria-label="공고 카드 목록, 좌우로 스크롤" tabIndex={0}>
+   {visible.map(n=>{const href=safeOfficialLink(n.source_url);return <a key={n.id} className="notice-landscape-card" href={href||undefined} target="_blank" rel="noopener noreferrer" aria-label={`${n.title}, ${n.institution}, ${n.ends_on?'마감 '+n.ends_on:'마감일 원문 확인'}, 공식 공고 새 창으로 보기`} title={n.title}>
+    <span className="notice-card-top"><span>{n.status==='verified'?'확인 완료':'공식기관 공고'}</span><span aria-hidden="true">↗</span></span>
+    <h3>{n.title}</h3><span className="notice-card-agency">{n.institution}</span>
+    <span className="notice-card-bottom"><span>{n.ends_on?'마감 '+n.ends_on:'마감일 원문 확인'}</span><span aria-hidden="true">→</span></span>
+   </a>;})}
+  </div></>}
  </section>;
 }
 export function NoticeOperations({user}:{user:string}) {
