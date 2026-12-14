@@ -6,8 +6,10 @@ $site = Join-Path $root 'site'
 $production = Join-Path $site 'scripts\windows\production.ps1'
 $manifest = Join-Path $root 'runtime\production-release.txt'
 if (!(Test-Path -LiteralPath $production) -or !(Test-Path -LiteralPath $manifest)) { throw 'Existing production installation is required.' }
-$items = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'files.json') -Raw | ConvertFrom-Json)
+$items = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'files.json') -Raw | ConvertFrom-Json
+if (!$items -or $items.Count -ne 6) { throw 'Expected six design files.' }
 foreach ($item in $items) {
+    if ($item.path -isnot [string] -or $item.sha256 -isnot [string]) { throw 'Invalid package manifest entry.' }
     $target = [IO.Path]::GetFullPath((Join-Path $site $item.path))
     if (!$target.StartsWith($site + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid target path.' }
     $source = Join-Path $PSScriptRoot $item.path
