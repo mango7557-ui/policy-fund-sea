@@ -7,8 +7,8 @@ export async function briefingRequest(req:NextRequest){
  const origin=req.headers.get('origin');
  const allowed=!origin||origins.has(origin)||origin===req.nextUrl.origin;
  const headers:Record<string,string>={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
- if(origin&&allowed)headers['Access-Control-Allow-Origin']=origin;
- headers['Access-Control-Allow-Methods']='GET, POST, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type, Authorization';
+ if(origin&&allowed&&process.env.NODE_ENV!=='production')headers['Access-Control-Allow-Origin']=origin;
+ if(process.env.NODE_ENV!=='production'){headers['Access-Control-Allow-Methods']='GET, POST, OPTIONS';headers['Access-Control-Allow-Headers']='Content-Type, Authorization';}
  const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers});
  if(!allowed)return reply({error:'허용된 홈페이지에서 이용해 주세요.'},403);
  if(req.method==='OPTIONS')return new NextResponse(null,{status:204,headers});
