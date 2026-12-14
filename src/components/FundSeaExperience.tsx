@@ -1,5 +1,6 @@
 "use client";
 
+import { CardNews } from "./CardNews";
 import { useEffect, useRef, useState } from "react";
 import { usesPublicPages } from "../public-site.mjs";
 import {
@@ -1267,6 +1268,7 @@ export default function FundSeaExperience() {
               </button>
             </aside>
           </div>
+          <CardNews />
           <QuestionLibrary onAsk={send} />
           <FundingNeeds onChange={plan=>setAnswers(previous=>({...previous,fundingPlan:plan||undefined}))} />
           <details className="document-tools"><summary>경영지원 가이드 · 분야별로 질문하기</summary>
