@@ -326,3 +326,4 @@ html[data-theme] .bubble-meta, html[data-theme] .composer-note {
 .faq-section .faq-list button { color:#162e4b; font-weight:650; }
 [data-theme="dark"] .faq-section.section-shell { background:#173249; }[data-theme="dark"] .faq-section .faq-list button { color:#e4edf7; }
 @media(max-width:720px) { .faq-section.section-shell { padding:34px 20px; } }
+@media(min-width:1101px) { .bf-header .bf-header-inner { flex-wrap:nowrap; gap:16px; min-height:82px; }.bf-header .bf-logo { flex:0 0 140px; }.bf-header .bf-desktop-nav { gap:12px; flex:1; justify-content:center; }.bf-header .bf-desktop-nav a { font-size:13px; white-space:nowrap; }.bf-header .bf-header-actions { flex:0 0 auto; margin:0; gap:8px; width:auto; }.bf-header .bf-ebook-link { font-size:12px; padding:10px; }.bf-header .bf-header-start { font-size:13px; padding:12px 15px; } }
