@@ -59,8 +59,8 @@ try {
     if (!$?) { throw 'Start failed.' }
     & $production -Action Check
     if (!$?) { throw 'Health check failed.' }
-    $home = Invoke-WebRequest 'http://127.0.0.1:38571/' -UseBasicParsing -TimeoutSec 20
-    if ($home.Content -notmatch 'fc-hero' -or $home.Content -notmatch 'bareun-figcraft-hero') { throw 'New homepage markup not found.' }
+    $homeResponse = Invoke-WebRequest 'http://127.0.0.1:38571/' -UseBasicParsing -TimeoutSec 20
+    if ($homeResponse.Content -notmatch 'fc-hero' -or $homeResponse.Content -notmatch 'bareun-figcraft-hero') { throw 'New homepage markup not found.' }
     $briefings = Invoke-WebRequest 'http://127.0.0.1:38571/api/chat?resource=briefings' -UseBasicParsing -TimeoutSec 20
     $notices = Invoke-WebRequest 'http://127.0.0.1:38571/api/chat?resource=notices' -UseBasicParsing -TimeoutSec 20
     if ($briefings.StatusCode -ne 200 -or $notices.StatusCode -ne 200) { throw 'Content endpoint check failed.' }
@@ -84,3 +84,4 @@ try {
     }
     throw "Install failed: $failure. Previous source and release restored. Backup: $backup"
 } finally { Pop-Location }
+
