@@ -79,53 +79,33 @@ export function SiteHeader({ onStart }: { onStart: () => void }) {
 }
 
 export function FundingEntry({ onStart, onTopic, busy }: {
-  onStart: () => void;
-  onTopic: (prompt: string) => void;
-  busy: boolean;
+  onStart: () => void; onTopic: (prompt: string) => void; busy: boolean;
 }) {
-  const [selected, setSelected] = useState(0);
-  return (
-    <div className="bf-entry">
-      <div className="bf-tide" aria-hidden="true" />
-      <div className="bf-entry-inner">
-        <div className="bf-intro">
-          <p className="bf-audience">중소기업 · 소상공인 자금 상담</p>
-          <h1>바른 정보로 찾는,<br />우리 기업의 자금 기회</h1>
-          <p className="bf-intro-copy">정책자금·지원금·환급금·보증지원 중 어디부터 알아볼까요?<br />바름이와 함께 우리 기업의 조건과 준비할 자료를 살펴보세요.</p>
-          <div className="bf-intro-actions">
-            <button type="button" onClick={onStart}>직접 질문하기 <ArrowRight size={18} aria-hidden="true" /></button>
-            <a href="#funding-services">자금 분야 둘러보기 <ArrowDownRight size={16} aria-hidden="true" /></a>
-          </div>
-        </div>
-        <form className="bf-intake" onSubmit={(event) => { event.preventDefault(); if (!busy) onTopic(topics[selected].prompt); }}>
-          <div className="bf-consultant"><img src="./jeongchaegi.svg" width="44" height="44" alt="" /><div><strong>바름이</strong><small>무료 AI 자금 상담</small></div></div>
-          <fieldset>
-            <legend>어떤 자금이 필요하세요?</legend>
-            <div className="bf-topic-grid">
-              {topics.map(({ label, detail, icon: Icon }, index) => (
-                <label className="bf-topic" key={label}>
-                  <input type="radio" name="funding-topic" value={label} checked={index === selected} onChange={() => setSelected(index)} />
-                  <span className="bf-topic-face">
-                    <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
-                    <span className="bf-topic-text"><strong>{label}</strong><small>{detail}</small></span>
-                    <span className="bf-topic-check"><Check size={9} strokeWidth={3.5} aria-hidden="true" /></span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button className="bf-topic-submit" type="submit" disabled={busy}>
-            {busy ? "상담 답변을 작성하고 있어요" : "이 주제로 상담 시작"} <ArrowRight size={18} aria-hidden="true" />
-          </button>
-        </form>
-      </div>
-      <div className="bf-credentials">
-        <p><strong>프라임경영기술(주)</strong><span>중소벤처기업부 등록 중소기업상담회사 제2022-651호</span></p>
-      </div>
-    </div>
-  );
+ return <div className="fc-home-entry">
+  <div className="fc-hero">
+   <div className="fc-hero-copy"><p className="fc-audience"><ShieldCheck size={19} aria-hidden="true"/>중소기업·소상공인 자금 진단</p>
+    <h1>우리 회사에 맞는 자금,<br/>어디서 시작할까요?</h1>
+    <p className="fc-description">자금이 필요한 이유를 알려주세요.<br/>검토할 자금 유형과 준비할 서류를 정리해 드려요.</p>
+    <div className="fc-actions"><button type="button" onClick={onStart}>무료 진단 시작 <ArrowRight size={19} aria-hidden="true"/></button><a href="#entry-how">이용 방법 보기 <ArrowDownRight size={17} aria-hidden="true"/></a></div>
+   </div>
+   <img className="fc-hero-art" src="./bareun-figcraft-hero.png" alt="가게와 자금 진단 서류를 표현한 일러스트" width="1536" height="1024" fetchPriority="high"/>
+  </div>
+  <div className="fc-topics-band"><div className="fc-inner"><h2>어떤 자금이 필요하세요?</h2><div className="fc-topics">
+   {topics.map(({label,detail,icon:Icon,prompt},i)=><button key={label} type="button" className={'fc-topic fc-topic-'+i} disabled={busy} onClick={()=>onTopic(prompt)}><span className="fc-topic-icon"><Icon size={24} aria-hidden="true"/></span><span><strong>{label}</strong><small>{detail}</small></span><ArrowRight className="fc-topic-arrow" size={17} aria-hidden="true"/></button>)}
+  </div></div></div>
+  <div className="fc-trust fc-inner">
+   <div><Building2 size={21} aria-hidden="true"/><span><strong>중소기업상담회사</strong><small>프라임경영기술(주) · 제2022-651호</small></span></div>
+   <div><ShieldCheck size={21} aria-hidden="true"/><span><strong>전문가 진단</strong><small>경영지도사 기반 자문</small></span></div>
+   <div><Layers size={21} aria-hidden="true"/><span><strong>전문가 네트워크</strong><small>(사)한국중소상공인진흥협회 연계</small></span></div>
+   <div><FileText size={21} aria-hidden="true"/><span><strong>데이터 기반 분석</strong><small>기업정보를 바탕으로 방향 검토</small></span></div>
+  </div>
+  <section className="fc-how fc-inner" id="entry-how" aria-labelledby="fc-how-title"><div><h2 id="fc-how-title">진단은 이렇게 진행돼요</h2><p>사업자번호나 연락처 없이 시작할 수 있어요.</p></div><ol>
+   <li><span>1</span><div><h3>자금 용도를 골라주세요</h3><p>운영비, 설비 구입, 대출 상환 중 가장 큰 자금 고민을 선택하세요.</p></div></li>
+   <li><span>2</span><div><h3>사업 단계를 알려주세요</h3><p>창업 준비부터 사업 시작 후 업력까지, 바름이와 하나씩 확인해요.</p></div></li>
+   <li><span>3</span><div><h3>준비할 내용을 확인하세요</h3><p>상담을 마치면 검토할 방향과 준비 자료를 보고서로 정리해요.</p></div></li>
+  </ol></section>
+ </div>;
 }
-
 const fundingServices = [
   { title: "정책자금", icon: Coins, description: "인건비·재료비 같은 운영비와 설비 투자에 쓸 자금의 용도를 정리하세요.", action: "자금 용도 살펴보기", href: "#funding-heading" },
   { title: "지원금", icon: Gift, description: "고용, 사업화, 연구개발 등 관심 있는 지원사업의 대상과 접수 기간을 확인하세요.", action: "검증된 공고 찾기", href: "#notices" },
