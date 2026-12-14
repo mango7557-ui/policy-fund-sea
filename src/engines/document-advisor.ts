@@ -76,6 +76,8 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   if (!t) return current;
   // 질문에 등장한 조건을 고객이 사실로 진술한 것으로 기록하지 않는다.
   if (/[?？]|무엇|뭐가|어떻게|어떤|가능한가|필요한가|되나요|있나요|할까요/.test(t)) {
+    const intro = t.match(/^(.+?[.!]|.+?(?:인데|이고|이고요)[, ]+)/)?.[1];
+    if (intro && intro.length < t.length && !/[?？]|만약|가정|이라면/.test(intro)) return extractAnswersFromText(current,intro,previousReply);
     // Preserve an explicit self-introduction before the question, not hypothetical eligibility.
     if (/^(?:(?:저는|제가|저)\s*)?개인\s*사업자(?:인데|이고)[,\s]/.test(t)) return { ...current, entity: "sole" };
     return current;
@@ -95,6 +97,11 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   if (pending?.key === "purpose" && /^(운영|운영비|운영자금)(이요|이야|요)?[.!~ ]*$/.test(t)) return { ...current, purpose: "working" };
   if (prompted) {
     const short = t.replace(/[.!~\s]/g, "");
+    if (/^(네|예|응|맞아요)$/.test(short)) {
+      if (pending.key === "operation") return {...current,operation:"active"};
+      if (pending.key === "ceo") return {...current,ceo:"yes"};
+      if (pending.key === "documents") return {...current,documents:"ready"};
+    }
     if (pending.key === "overdue") {
       if (/^(?:지금은|이제는|이미)?(?:다|전부)?(?:갚았|냈어|납부했|결제했)(?:어요|요|습니다)?$/.test(short)) return { ...current, overdue: "cleared" };
       if (/^(?:아직)?(?:못냈|못냈어|못갚았|밀렸)(?:어요|요|습니다)?$/.test(short)) return { ...current, overdue: "active" };
@@ -110,11 +117,11 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   }
 
   // 1. 자금 용도 (purpose)
-  if (/시설|설비|기계|공장|확장|리뉴얼|인테리어|매입|신축/.test(t)) {
+  if (/시설|설비|기계|공장|확장|리뉴얼|인테리어|건물매입|신축/.test(t)) {
     next.purpose = "facility";
   } else if (/대환|갈아타|고금리/.test(t)) {
     next.purpose = "refinance";
-  } else if (/운전자금|운영비|운영자금|인건비|급여|월급|원재료|재료비|자재|임대료|월세|재고/.test(t)) {
+  } else if (/목재|재료매입|운전자금|운영비|운영자금|인건비|급여|월급|원재료|재료비|자재|임대료|월세|재고/.test(t)) {
     next.purpose = "working";
   }
 
@@ -158,7 +165,7 @@ export function extractAnswersFromText(current: Answers, rawText: string, previo
   // 6. 업종 적격성 (industry)
   if (/유흥|사행|도박|부동산\s*임대/.test(t)) {
     next.industry = "excluded";
-  } else if (/제조|식품|한식|음식|식당|카페|도소매|유통|물류|IT|소프트웨어|개발|서비스|건설|운수|가공/.test(t)) {
+  } else if (/공방|제조|식품|한식|음식|식당|카페|도소매|유통|물류|IT|소프트웨어|개발|서비스|건설|운수|가공/.test(t)) {
     next.industry = next.industry ?? "eligible";
   }
 

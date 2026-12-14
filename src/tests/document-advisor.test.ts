@@ -193,3 +193,16 @@ it("distinguishes acknowledging a payment explanation from confirming arrears", 
   expect(clarify).toContain("카드값");
   expect(extractAnswersFromText(answers, "네", clarify).overdue).toBe("active");
 });
+
+it("바름이 상담에서 짧은 응답과 카드값 확인을 이어간다",()=>{
+  let a: Answers={};
+  for(const t of ["운영","개인","네","없어요"]) a=extractAnswersFromText(a,t,"좋아요. "+nextQuestion(a)?.text);
+  expect(a).toMatchObject({purpose:"working",entity:"sole",operation:"active",tax:"none"});
+  expect(nextQuestion(a)?.key).toBe("overdue");
+  const b=extractAnswersFromText(a,"네","지금도 못 내신 카드값이 남아 있나요?");
+  expect(b.overdue).toBe("active");
+  expect(nextQuestion(b)?.key).toBe("credit");
+});
+it("질문 앞에 밝힌 사업자 형태를 기억한다",()=>{
+  expect(extractAnswersFromText({},"개인사업자입니다. 목재 견적서에 무엇이 필요한가요?")).toEqual({entity:"sole"});
+});

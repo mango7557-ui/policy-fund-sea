@@ -1,5 +1,5 @@
 /**
- * 정책이 자가학습·진화 메모리 엔진 (Self-Learning & Evolution Engine)
+ * 바름이 자가학습·진화 메모리 엔진 (Self-Learning & Evolution Engine)
  *
  * - 대표님과의 대화에서 업종·지역·자금규모·감정 상태·선호하는 대화 톤·커스텀 지식을 스스로 추출해 축적한다.
  * - 대표님이 "기억해: ...", "참고로 ...", "더 친근하게 말해줘" 등 피드백을 주면 즉시 말투와 지식베이스를 진화시킨다.
@@ -205,7 +205,7 @@ export function buildEvolutionPromptContext(
     .join("\n");
 
   return [
-    `[정책이 자가학습·진화 메모리 (현재 Lv.${state.level} ${state.stageTitle})]`,
+    `[바름이 자가학습·진화 메모리 (현재 Lv.${state.level} ${state.stageTitle})]`,
     `- 선호 말투 스타일: ${state.preferredTone}`,
     `- 대화 중 스스로 학습해 기억하고 있는 대표님 맥락:`,
     factsText || "- 아직 학습된 추가 맥락 없음",

@@ -53,7 +53,7 @@ import guide from "../data/management-guide.json";
 import { FundingNeeds } from "./FundingNeeds";
 import { ConsultationCases } from "./ConsultationCases";
 import { NoticeBoard } from "./NoticeBoard";
-import { guidedReply } from "../engines/guided-conversation";
+
 import { matchTraining, parseTrainingStore, readLocalTraining, trainingPrompt, TrainingEntry, TRAINING_EVENT } from "../engines/training";
 
 type Message = {
@@ -202,7 +202,7 @@ export default function FundSeaExperience() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [typingStatusText, setTypingStatusText] = useState("정책이가 메시지를 읽고 있어요...");
+  const [typingStatusText, setTypingStatusText] = useState("바름이가 메시지를 읽고 있어요...");
   const [modal, setModal] = useState<string | null>(null);
   const [faq, setFaq] = useState<number | null>(0);
   const [purpose, setPurpose] = useState("");
@@ -412,20 +412,20 @@ export default function FundSeaExperience() {
   ) => {
     const compact = userText.replace(/[!?.~,\s]/g, "");
     if (
-      /^(안녕하세요|안녕|반갑습니다|반가워요|여보세요|계세요|저기요|하이|선생님|상담사님|정책이님|정책아)$/.test(
+      /^(안녕하세요|안녕|반갑습니다|반가워요|여보세요|계세요|저기요|하이|선생님|상담사님|바름이님|바름아)$/.test(
         compact
       )
     ) {
       return {
         text: "안녕하세요! " + interviewReply(currentAnswers),
-        source: "정책이 상담 가이드",
+        source: "바름이 상담 가이드",
         links: [],
         isGreeting: true,
       };
     }
 
     const conversational = conversationReply(userText, currentAnswers, historySnapshot);
-    if (conversational) return { text: conversational, source: "정책이 상담", links: [] };
+    if (conversational) return { text: conversational, source: "바름이 상담", links: [] };
     const guideTopic = guide.find(item => item.question === userText.trim());
     if (guideTopic) {
       const risk = freeDiagnosis(currentAnswers);
@@ -464,7 +464,7 @@ export default function FundSeaExperience() {
               systemInstruction: {
                 parts: [
                   {
-                    text: `금전을 가리킬 때는 자금이라고 표현하세요. 당신은 정책자금 상담 도우미 '정책이'입니다. 첫 문장은 방금 들은 구체적인 사정이나 걱정을 짧게 받아 주세요. 이어서 질문에 직접 답하고 다음에 필요한 한 가지만 물어보세요. 감정을 짐작해 단정하거나 같은 위로를 되풀이하지 마세요. 모르는 내용은 모른다고 말하고 승인이나 금액을 단정하지 마세요. 과장된 공감이나 반복 인사 없이 간결하고 자연스러운 존댓말을 쓰세요. 답에 필요한 경우에만 질문을 하나 하세요. 이미 파악된 정보(${knownSummary})는 다시 묻지 마세요. 참고할 다음 진단 항목: ${upcoming?.text ?? "없음"}.\n${evoContext}`,
+                    text: `금전을 가리킬 때는 자금이라고 표현하세요. 당신은 정책자금 상담 도우미 '바름이'입니다. 첫 문장은 방금 들은 구체적인 사정이나 걱정을 짧게 받아 주세요. 이어서 질문에 직접 답하고 다음에 필요한 한 가지만 물어보세요. 감정을 짐작해 단정하거나 같은 위로를 되풀이하지 마세요. 모르는 내용은 모른다고 말하고 승인이나 금액을 단정하지 마세요. 과장된 공감이나 반복 인사 없이 간결하고 자연스러운 존댓말을 쓰세요. 답에 필요한 경우에만 질문을 하나 하세요. 이미 파악된 정보(${knownSummary})는 다시 묻지 마세요. 참고할 다음 진단 항목: ${upcoming?.text ?? "없음"}.\n${evoContext}`,
                   },
                 ],
               },
@@ -629,7 +629,7 @@ export default function FundSeaExperience() {
             messages: [
               {
                 role: "system",
-                content: `금전을 가리킬 때는 자금이라고 표현하세요. 당신은 다정하고 인간적인 정책자금 전문 상담사 '정책이'입니다. 마지막 발언의 의도를 먼저 살피세요. 짧은 답은 직전 질문에 연결하고, 정정하면 갱신하고, 설명을 원하면 먼저 답하세요. 추가 정보가 꼭 필요할 때만 한 가지를 물어보세요. 이미 확인된 정보(${knownSummary})는 중복해서 묻지 마세요. 현재 상태: ${diag.status}\n${evoContext}`,
+                content: `금전을 가리킬 때는 자금이라고 표현하세요. 당신은 다정하고 인간적인 정책자금 전문 상담사 '바름이'입니다. 마지막 발언의 의도를 먼저 살피세요. 짧은 답은 직전 질문에 연결하고, 정정하면 갱신하고, 설명을 원하면 먼저 답하세요. 추가 정보가 꼭 필요할 때만 한 가지를 물어보세요. 이미 확인된 정보(${knownSummary})는 중복해서 묻지 마세요. 현재 상태: ${diag.status}\n${evoContext}`,
               },
               ...historySnapshot.slice(-6).map((t) => ({
                 role: t.role === "assistant" ? "assistant" : "user",
@@ -660,7 +660,7 @@ export default function FundSeaExperience() {
 
     return {
       text: learnedMatches.length ? learnedMatches[0].content : fallback.text,
-      source: learnedMatches.length ? `등록된 학습 지식 · ${learnedMatches[0].title}` : `정책이 상담 가이드`,
+      source: learnedMatches.length ? `등록된 학습 지식 · ${learnedMatches[0].title}` : `바름이 상담 가이드`,
       links: fallback.references,
     };
   };
@@ -674,40 +674,55 @@ export default function FundSeaExperience() {
   };
   const start = () => {
     openConsultation(true);
-    if (busy || messages.at(-1)?.text.endsWith(formatHumanFollowUpQuestion(answers))) return;
-    setMessages(prev => [...prev, { id: "intro-" + Date.now(), role: "assistant",
-      text: interviewReply(answers), time: nowTimeLabel() }]);
+    if (busy || messages.length) return;
+    setBusy(true);
+    void deliverInterview(++activeRunId.current, "안녕하세요. 상담을 시작할게요.", answers);
   };
 
-  const deliverInterview = async (runId: number, message: string, updated: Answers) => {
-    let text = interviewReply(updated, answers);
-    let source = "바른자금 기본 진단";
-    const shortAnswer = /^(네|예|응|아니요?|아뇨|있어요|없어요|잘 모르겠어요|개인|법인|운영)(?:이요|요)?[.!~\s]*$/.test(message.trim())
-      || nextQuestion(answers)?.choices.some(choice => choice.label === message.trim());
-    if (!shortAnswer && (aiConnected || openAIConfigured) && aiEngine === "ollama" && nextQuestion(updated)) {
-      for (const url of await chatEndpoints()) {
-        try {
-          const res = await fetch(url, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mode: "interview", engine: "ollama", message, answers: {...updated, profile: undefined},
-              history: messages.slice(-4).map(({ role, text }) => ({ role, text })) }),
-            signal: AbortSignal.timeout(120000),
-          });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if ((data.provider === "openai" || data.provider === "ollama") && typeof data.text === "string" && data.text.trim()) {
-            if(data.provider==="openai"){setOpenAIConfigured(true);setAiConnected(true);}
-            const guided = data.provider === "openai" ? data.text : guidedReply(data.text, updated, messages.filter(m=>m.role==="assistant").map(m=>m.text));
-            if (guided !== formatHumanFollowUpQuestion(updated)) {
-              text = guided;
-              source = data.source;
-            }
-            break;
+  const deliverInterview = async (runId: number, message: string, updated: Answers, result = "") => {
+    const prior = messages.filter(m=>m.role==="assistant").map(m=>m.text);
+    const pending = nextQuestion(updated);
+    let ask = pending?.text || "";
+    const previous = prior.at(-1) || "";
+    const card = pending?.key==="overdue" && /^(카드|카드값|카드대금)(이요|요)?[.! ]*$/.test(message.trim());
+    if (card) ask = "지금도 못 내신 카드값이 남아 있나요?";
+    const direct = /[?？]|알려|설명|궁금|어떻게|왜|뭐/.test(message);
+    if (result || (direct && !/진단|상담 시작/.test(message)) || prior.some(t=>ask && t.endsWith(ask)) || /그만|멈춰|질문하지|묻지 마/.test(message)) ask="";
+    const facts = DIAGNOSIS_QUESTIONS.flatMap(q=>{
+      const value=q.choices.find(c=>c.value===updated[q.key]);
+      return value ? [q.text+" "+value.label] : [];
+    });
+    const context = "\n[바름이 상담 진행 정보] 이미 확인한 답: "+facts.join(" / ")+
+      "\n화면에서 이어서 표시할 질문: "+(ask||"없음")+
+      "\n방금 말에 친근한 존댓말로 짧게 답하세요. 궁금한 점부터 설명하고 인사나 위로를 반복하지 마세요. 질문은 화면이 붙이므로 답변 본문만 작성하세요. 이름은 바름이입니다.";
+    for (const url of await chatEndpoints()) {
+      try {
+        const res = await fetch(url, {
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({mode:"interview", message:message.length+context.length<=1500?message+context:message,
+            answers:Object.fromEntries(DIAGNOSIS_QUESTIONS.map(q=>[q.key,updated[q.key]])),
+            history:messages.slice(-8).map(({role,text})=>({role,text}))}),
+          signal:AbortSignal.timeout(45000)
+        });
+        const data=await res.json();
+        if(activeRunId.current!==runId)return;
+        if(data.provider==="openai"){
+          setOpenAIConfigured(true);
+          setAiConnected(res.ok && !!data.text);
+          if(!res.ok || !data.text){
+            await deliverHumanLikeAssistantTurn(runId,{text:data.error||"잠시 후 다시 말씀해 주세요.",source:"AI 상담 연결 안내"});
+            return;
           }
-        } catch { /* Continue with the locally calculated question. */ }
-      }
+          const body=String(data.text).replace(/정책\uC774/g,"바름이").replace(/정책아/g,"바름아")
+            .split(/(?<=[.!?。！？])\s+|\n+/).filter(line=>!/[?？]|상담 진행 정보|화면에서 이어서/.test(line) && !previous.includes(line.trim())).join(" ").trim();
+          const text=[result,body,ask].filter(Boolean).join("\n\n");
+          await deliverHumanLikeAssistantTurn(runId,text?{text,source:data.source}:{text:direct?"궁금하신 부분을 조금만 더 설명해 주시겠어요?":"아래 보기에서 가까운 답을 골라도 괜찮아요.",source:"바른자금 기본 진단"});
+          return;
+        }
+      }catch{ /* Use the labelled local fallback when offline. */ }
     }
-    await deliverHumanLikeAssistantTurn(runId, { text, source });
+    setAiConnected(false);
+    await deliverHumanLikeAssistantTurn(runId,{text:result || ask || (pending?"편하게 이어서 말씀해 주세요.":interviewReply(updated,answers)),source:"바른자금 기본 진단"});
   };
 
   const chooseAnswer = async (key: AnswerKey, value: string, label: string) => {
@@ -717,7 +732,7 @@ export default function FundSeaExperience() {
     setAnswers(updated);
     setSaved(false);
     setBusy(true);
-    setTypingStatusText("정책이가 내용을 확인하고 답장을 쓰고 있어요...");
+    setTypingStatusText("바름이가 내용을 확인하고 답장을 쓰고 있어요...");
 
     const runId = ++activeRunId.current;
 
@@ -744,7 +759,7 @@ export default function FundSeaExperience() {
       // Ignore
     }
     if (newlyLearned) {
-      setLearnToast(`🧠 정책이가 새로 기억했어요: ${newlyLearned}`);
+      setLearnToast(`🧠 바름이가 새로 기억했어요: ${newlyLearned}`);
       setTimeout(() => setLearnToast(null), 4000);
     }
 
@@ -757,12 +772,16 @@ export default function FundSeaExperience() {
     setInput("");
     setBusy(true);
     setSaved(false);
-    setTypingStatusText("정책이가 메시지를 읽고 답장을 작성 중이에요...");
+    setTypingStatusText("바름이가 메시지를 읽고 답장을 작성 중이에요...");
 
     if (/시설|설비|공장|확장|기계/.test(text)) setPurpose("시설·사업 확장");
     else if (/운전|인건비|원재료|운영|월세/.test(text)) setPurpose("운영·운전자금");
 
-    const updatedAnswers = extractAnswersFromText(answers, text, messages.at(-1)?.text);
+    const last = messages.at(-1)?.text || "";
+    const shortChoice = question?.choices.find(c => c.label === text);
+    const updatedAnswers = shortChoice && question && messages.at(-1)?.role==="assistant" && !/[?？]/.test(last)
+      ? answerQuestion(answers,question.key,shortChoice.value)
+      : extractAnswersFromText(answers, text, last);
     setAnswers(updatedAnswers);
 
     const { nextState: nextEvo, newlyLearned } = evolveFromUserMessage(
@@ -776,7 +795,7 @@ export default function FundSeaExperience() {
       // Ignore
     }
     if (newlyLearned) {
-      setLearnToast(`🧠 정책이가 스스로 학습했어요: ${newlyLearned}`);
+      setLearnToast(`🧠 바름이가 스스로 학습했어요: ${newlyLearned}`);
       setTimeout(() => setLearnToast(null), 4200);
     }
 
@@ -801,6 +820,13 @@ export default function FundSeaExperience() {
     const previousText = messages.at(-1)?.text || "";
     const responding = question && previousText.endsWith(formatHumanFollowUpQuestion(answers));
     const wantsResult = /^(?:지금까지|현재|중간)?\s*(?:결과|진단 결과)(?:를|가)?\s*(?:보여줘|알려줘|궁금해|볼래)?[요.!? ]*$/.test(text);
+    if (usesPublicPages() || openAIConfigured || !isLocalPreview()) {
+      setDiagnosisStarted(true);
+      const d=freeDiagnosis(updatedAnswers);
+      const result=wantsResult || (changed && !nextQuestion(updatedAnswers)) ? [d.status,...d.reasons,d.direction].join(" ") : "";
+      await deliverInterview(runId,text,updatedAnswers,result);
+      return;
+    }
     if (wantsResult || (changed && !/[?？]|어떻게|왜요|뭐예요/.test(text))) {
       const diagnosis = freeDiagnosis(updatedAnswers);
       const preview = wantsResult && nextQuestion(updatedAnswers)
@@ -846,7 +872,7 @@ export default function FundSeaExperience() {
         "ko-KR"
       )}\n사전 안내이며 승인·금액을 보장하지 않습니다.\n\n` +
       messages
-        .map((m) => `${m.role === "user" ? "나" : "정책이"}: ${m.text}`)
+        .map((m) => `${m.role === "user" ? "나" : "바름이"}: ${m.text}`)
         .join("\n\n") +
       (result.branch ? "\n\n기업 유형별 진단\n" + JSON.stringify({ 입력: answers.branch, 결과: result.branch }, null, 2) : "");
     const url = URL.createObjectURL(
@@ -872,17 +898,17 @@ export default function FundSeaExperience() {
             setDiagnosisStarted(true); setSaved(false);
           }}/>
           <BusinessBranchFields answers={answers.branch || {}} onChange={branch => { setAnswers(previous => ({ ...previous, branch })); setDiagnosisStarted(true); setSaved(false); }} />
-          <div className="workspace-label"><span><i /> 정책이 상담실</span><p>대표님의 이야기가, 진단의 시작입니다.</p><span>무료 사전 진단</span></div>
+          <div className="workspace-label"><span><i /> 바름이 상담실</span><p>대표님의 이야기가, 진단의 시작입니다.</p><span>무료 사전 진단</span></div>
           <div className="workspace" id="consultation" role="region" aria-label="자금 상담" tabIndex={-1}>
-            <section className="sea-chat" aria-label="정책이와 상담">
+            <section className="sea-chat" aria-label="바름이와 상담">
               <div className="chat-top">
                 <div className="assistant-profile">
                   <span className="avatar">
-                    <img src="/jeongchaegi.svg" alt="정책이" width={40} height={40} />
+                    <img src="/jeongchaegi.svg" alt="바름이" width={40} height={40} />
                   </span>
                   <div>
                     <strong>
-                      정책이{" "}
+                      바름이{" "}
                       <span className="ai-badge">
                         자금 상담 파트너
                       </span>
@@ -899,9 +925,9 @@ export default function FundSeaExperience() {
                   <button
                     type="button"
                     className="icon-button"
-                    onClick={() => setModal("정책이 학습노트")}
-                    aria-label="정책이 학습노트"
-                    title="정책이 자가학습·진화 메모리 보기"
+                    onClick={() => setModal("바름이 학습노트")}
+                    aria-label="바름이 학습노트"
+                    title="바름이 자가학습·진화 메모리 보기"
                     style={{
                       width: "auto",
                       padding: "0 10px",
@@ -993,7 +1019,7 @@ export default function FundSeaExperience() {
                               <img src="/jeongchaegi.svg" alt="" width={28} height={28} />
                             </span>
                             <span className="message-name">
-                              정책이 <span>{m.source?.replace(/^Ollama \((.*)\)$/, "$1") || "바른자금 기본 진단"}</span>
+                              바름이 <span>{m.source?.replace(/^Ollama \((.*)\)$/, "$1") || "바른자금 기본 진단"}</span>
                             </span>
                           </div>
                         )}
@@ -1024,11 +1050,11 @@ export default function FundSeaExperience() {
                                     // Ignore
                                   }
                                   setLearnToast(
-                                    `✨ 대표님이 좋아하신 말투를 정책이가 학습했어요! (Lv.${nextEvo.level} · EXP ${nextEvo.exp}/${nextEvo.nextLevelExp})`
+                                    `✨ 대표님이 좋아하신 말투를 바름이가 학습했어요! (Lv.${nextEvo.level} · EXP ${nextEvo.exp}/${nextEvo.nextLevelExp})`
                                   );
                                   setTimeout(() => setLearnToast(null), 3500);
                                 }}
-                                title="이 답변 스타일을 정책이에게 학습시키기"
+                                title="이 답변 스타일을 바름이에게 학습시키기"
                                 style={{
                                   border: 0,
                                   background: "transparent",
@@ -1076,7 +1102,7 @@ export default function FundSeaExperience() {
                   </div>
                 )}
               </div>
-              {question && !busy && messages.at(-1)?.role === "assistant" && messages.at(-1)?.text.endsWith(question.text) && (
+              {question && !busy && messages.at(-1)?.role === "assistant" && (messages.at(-1)?.text.endsWith(question.text) || !/[?？]/.test(messages.at(-1)?.text || "")) && (
                 <div className="nbq-panel">
                   <div>
                     {question.choices.map((choice) => (
@@ -1124,7 +1150,7 @@ export default function FundSeaExperience() {
                       }
                     }}
                     rows={1}
-                    aria-label="정책이에게 질문하기"
+                    aria-label="바름이에게 질문하기"
                     placeholder="짧게 답해도 괜찮아요"
                   />
                   <button
@@ -1242,7 +1268,7 @@ export default function FundSeaExperience() {
           <QuestionLibrary onAsk={send} />
           <FundingNeeds onChange={plan=>setAnswers(previous=>({...previous,fundingPlan:plan||undefined}))} />
           <details className="document-tools"><summary>경영지원 가이드 · 분야별로 질문하기</summary>
-            <div className="document-tool-body"><p>프라임경영기술의 2027년 경영지원서비스 가이드북 14개 분야에서 상담 주제를 골랐습니다. 질문을 선택하면 정책이 상담과 보고서에 답변이 이어집니다.</p>
+            <div className="document-tool-body"><p>프라임경영기술의 2027년 경영지원서비스 가이드북 14개 분야에서 상담 주제를 골랐습니다. 질문을 선택하면 바름이 상담과 보고서에 답변이 이어집니다.</p>
             <div className="question-results">{guide.map(item => <button type="button" key={item.topic} disabled={busy} onClick={() => { openConsultation(false); void send(item.question); }}><span>{item.topic} · 가이드북 {item.pages}쪽</span>{item.question}</button>)}</div></div>
           </details>
           <details className="document-tools"><summary>공고 확인 기준</summary><div className="document-tool-body"><p>신청 전 기관의 공식 공고와 첨부 지침에서 대상 업종·지역, 접수기간, 금리·보증료, 중복수혜 제한을 확인하세요. 예산 소진형 사업은 현재 접수 여부를 별도로 확인해야 합니다.</p><p>가이드북에 소개된 2027년 사업은 탐색용 참고자료입니다. 실시간 공고 자동수집과 담당자 검증을 거친 상품 추천은 준비 중입니다.</p></div></details>
@@ -1397,12 +1423,12 @@ export default function FundSeaExperience() {
               먼저 확인하세요.
             </h2>
             <p>
-              정책이와 대화하기 전에
+              바름이와 대화하기 전에
               <br />
               자주 물어보시는 내용을 모았어요.
             </p>
             <button className="text-link" onClick={start}>
-              정책이에게 직접 물어보기 <ArrowUpRight size={16} />
+              바름이에게 직접 물어보기 <ArrowUpRight size={16} />
             </button>
           </div>
           <div className="faq-list">
@@ -1430,7 +1456,7 @@ export default function FundSeaExperience() {
               든든한 방향이 필요하니까.
             </h2>
             <button onClick={start}>
-              정책이와 무료 진단 시작 <ArrowUpRight size={18} />
+              바름이와 무료 진단 시작 <ArrowUpRight size={18} />
             </button>
           </div>
           <Waves className="closing-wave" size={190} strokeWidth={0.7} />
@@ -1482,7 +1508,7 @@ export default function FundSeaExperience() {
               <FileText size={24} />
             </span>
             <h2 id="modal-title">{modal}</h2>
-            {modal === "정책이 학습노트" ? (
+            {modal === "바름이 학습노트" ? (
               <div style={{ display: "grid", gap: "12px", fontSize: "var(--type-label)" }}>
                 <div
                   style={{
@@ -1548,7 +1574,7 @@ export default function FundSeaExperience() {
                     }
                     setTeachInput("");
                     setLearnToast(
-                      `🧠 새로운 지침을 정책이가 학습해 진화했습니다! (Lv.${nextState.level})`
+                      `🧠 새로운 지침을 바름이가 학습해 진화했습니다! (Lv.${nextState.level})`
                     );
                     setTimeout(() => setLearnToast(null), 4000);
                   }}
@@ -1557,7 +1583,7 @@ export default function FundSeaExperience() {
                   <input
                     value={teachInput}
                     onChange={(e) => setTeachInput(e.target.value)}
-                    placeholder="정책이에게 직접 가르치기 (예: 더 친근하고 짧게 말해줘)"
+                    placeholder="바름이에게 직접 가르치기 (예: 더 친근하고 짧게 말해줘)"
                     style={{
                       flex: 1,
                       padding: "9px 11px",
@@ -1587,7 +1613,7 @@ export default function FundSeaExperience() {
             ) : (
               <p>
                 {modal === "자료 제출 안내"
-                  ? "지금은 서류 없이 대화로 시작할 수 있어요. 파일 업로드와 공공 마이데이터 연결은 아직 제공되지 않습니다. 필요한 서류가 궁금하시면 정책이에게 물어보세요."
+                  ? "지금은 서류 없이 대화로 시작할 수 있어요. 파일 업로드와 공공 마이데이터 연결은 아직 제공되지 않습니다. 필요한 서류가 궁금하시면 바름이에게 물어보세요."
                   : modal === "개인정보 안내"
                   ? "대화 화면은 새로고침하면 초기화됩니다. 상담에서 추출한 기억과 선호 말투는 이 브라우저에 저장되어 다음 상담에 활용됩니다. AI 연결 시 입력 내용과 상담 기억이 해당 AI 제공자에게 전달됩니다. 상담 메모는 기기에 내려받을 수 있습니다."
                   : modal === "연간 BASIC" ? "연 99,000원으로 설계한 상품입니다. 무료진단이나 19,000원 기본 리포트 후 이용하며, 검증된 맞춤공고와 분기 재진단을 제공합니다. 기본 리포트 제공 횟수와 할인은 출시 시 확정합니다. 59,000원 정밀전략 리포트와 실행컨설팅은 별도입니다. 현재 자동 알림과 결제는 준비 중입니다."
@@ -1609,7 +1635,7 @@ export default function FundSeaExperience() {
                 setTimeout(start, 0);
               }}
             >
-              정책이와 대화하기 <ArrowRight size={16} />
+              바름이와 대화하기 <ArrowRight size={16} />
             </button>
           </section>
         </div>

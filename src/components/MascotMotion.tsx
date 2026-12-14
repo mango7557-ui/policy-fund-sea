@@ -28,7 +28,7 @@ export function MascotMotion() {
   }, []);
 
   return <div className="mascot-motion">
-    {failed ? <img src="/jeongchaek-motion-poster.jpg" alt="정책이 캐릭터" width={260} height={260}/> : <video
+    {failed ? <img src="/jeongchaek-motion-poster.jpg" alt="바름이 캐릭터" width={260} height={260}/> : <video
       ref={video}
       src="/jeongchaek-motion.mp4"
       poster="/jeongchaek-motion-poster.jpg"
@@ -38,7 +38,7 @@ export function MascotMotion() {
         if (video.current) video.current.muted = true;
         void video.current?.play().catch(() => { /* Browser policy may require a user gesture. */ });
       }}
-      aria-label="인사하는 정책이 캐릭터 영상"
+      aria-label="인사하는 바름이 캐릭터 영상"
       onError={() => setFailed(true)}
     />}
   </div>;

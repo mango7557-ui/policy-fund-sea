@@ -8,7 +8,7 @@ interface JeongchaegiMascotProps {
 }
 
 /**
- * '정책이' 공식 3D 마스코트 캐릭터 컴포넌트
+ * '바름이' 공식 3D 마스코트 캐릭터 컴포넌트
  * - 화이트·아이스블루 3D 공문서 몸통 + 우상단 접힌 귀퉁이
  * - 동그란 눈, 파란 눈썹, 다정한 미소
  * - 우하단 태극 정책인증 스탬프 직인
@@ -30,11 +30,11 @@ export function JeongchaegiMascot({
   return (
     <div
       className={`relative inline-flex items-center justify-center select-none shrink-0 ${sizeClass} ${className}`}
-      title="정책이 (바른 자금 AI 마스코트)"
+      title="바름이 (바른 자금 AI 마스코트)"
     >
       <img
         src="/jeongchaegi.svg"
-        alt="정책이 캐릭터"
+        alt="바름이 캐릭터"
         className="w-full h-full object-contain drop-shadow-sm"
       />
     </div>

@@ -91,14 +91,14 @@ export function FundingEntry({ onStart, onTopic, busy }: {
         <div className="bf-intro">
           <p className="bf-audience">중소기업 · 소상공인 자금 상담</p>
           <h1>바른 정보로 찾는,<br />우리 기업의 자금 기회</h1>
-          <p className="bf-intro-copy">정책자금·지원금·환급금·보증지원 중 어디부터 알아볼까요?<br />정책이와 함께 우리 기업의 조건과 준비할 자료를 살펴보세요.</p>
+          <p className="bf-intro-copy">정책자금·지원금·환급금·보증지원 중 어디부터 알아볼까요?<br />바름이와 함께 우리 기업의 조건과 준비할 자료를 살펴보세요.</p>
           <div className="bf-intro-actions">
             <button type="button" onClick={onStart}>직접 질문하기 <ArrowRight size={18} aria-hidden="true" /></button>
             <a href="#funding-services">자금 분야 둘러보기 <ArrowDownRight size={16} aria-hidden="true" /></a>
           </div>
         </div>
         <form className="bf-intake" onSubmit={(event) => { event.preventDefault(); if (!busy) onTopic(topics[selected].prompt); }}>
-          <div className="bf-consultant"><img src="./jeongchaegi.svg" width="44" height="44" alt="" /><div><strong>정책이</strong><small>무료 AI 자금 상담</small></div></div>
+          <div className="bf-consultant"><img src="./jeongchaegi.svg" width="44" height="44" alt="" /><div><strong>바름이</strong><small>무료 AI 자금 상담</small></div></div>
           <fieldset>
             <legend>어떤 자금이 필요하세요?</legend>
             <div className="bf-topic-grid">
@@ -130,11 +130,11 @@ const fundingServices = [
   { title: "정책자금", icon: Coins, description: "인건비·재료비 같은 운영비와 설비 투자에 쓸 자금의 용도를 정리하세요.", action: "자금 용도 살펴보기", href: "#funding-heading" },
   { title: "지원금", icon: Gift, description: "고용, 사업화, 연구개발 등 관심 있는 지원사업의 대상과 접수 기간을 확인하세요.", action: "검증된 공고 찾기", href: "#notices" },
   { title: "환급금", icon: Repeat2, description: "국세 환급은 홈택스에서 본인 인증 후 환급 대상과 처리 현황을 확인하세요.", action: "홈택스로 이동", href: "https://www.hometax.go.kr/" },
-  { title: "보증지원", icon: ShieldCheck, description: "보증을 알아볼 때 확인할 요건과 준비할 서류를 정책이에게 물어보세요.", action: "보증 상담 시작", prompt: "보증지원을 알아보고 있어요. 먼저 확인할 요건과 준비할 서류가 무엇인가요?" },
+  { title: "보증지원", icon: ShieldCheck, description: "보증을 알아볼 때 확인할 요건과 준비할 서류를 바름이에게 물어보세요.", action: "보증 상담 시작", prompt: "보증지원을 알아보고 있어요. 먼저 확인할 요건과 준비할 서류가 무엇인가요?" },
 ] as const;
 
 const strengths = [
-  { title: "AI 맞춤진단", icon: Sparkles, detail: "정책이가 자금 용도를 듣고, 바른자금 진단 기준으로 살펴본 이유를 설명해요." },
+  { title: "AI 맞춤진단", icon: Sparkles, detail: "바름이가 자금 용도를 듣고, 바른자금 진단 기준으로 살펴본 이유를 설명해요." },
   { title: "통합검색", icon: Layers, detail: "운영자가 원문을 확인한 공고를 지역과 업종으로 좁혀 볼 수 있어요." },
   { title: "기업 맞춤형 안내", icon: Building2, detail: "기업 형태와 성장 단계, 입력한 매출과 사업장 상황을 진단에 반영해요." },
   { title: "신청 일정과 알림", icon: Bell, detail: "공고에서 접수 마감일을 확인하고 회원 보관함에 일정을 기록해요. 자동 알림은 준비 중이에요." },

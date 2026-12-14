@@ -85,7 +85,7 @@ async function verifySite(browser, site) {
     await page.locator('.sea-message.assistant').first().waitFor();
     assert.match(await page.locator('.sea-message.user').first().innerText(), /설비/);
     await page.getByRole('button', { name: '직접 질문하기' }).click();
-    const composer = page.getByRole('textbox', { name: '정책이에게 질문하기' });
+    const composer = page.getByRole('textbox', { name: '바름이에게 질문하기' });
     await composer.fill('설비 구입 자금은 어떤 서류가 필요한가요?');
     await composer.press('Enter');
     await page.locator('.sea-message.assistant').nth(1).waitFor();

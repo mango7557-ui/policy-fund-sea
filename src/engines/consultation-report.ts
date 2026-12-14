@@ -66,7 +66,7 @@ export function reportText(report: ConsultationReport) {
     "추가 확인", ...d.missing, ...(d.branch?.missing || []),
     ...(report.fundingPlan ? ["3년 자금수요 · 고객 계획 기준",JSON.stringify(report.fundingPlan,null,2),"외부조달 필요액은 승인 한도가 아닙니다."] : []),
     "다음 행동", d.action, ...(d.branch ? [d.branch.reason, ...d.branch.routes, d.branch.notice] : []),
-    "상담 기록", ...report.messages.map(m => (m.role === "user" ? "대표님" : "정책이") + " · " + m.text + (m.source ? "\n출처 · " + m.source : "")),
+    "상담 기록", ...report.messages.map(m => (m.role === "user" ? "대표님" : "바름이") + " · " + m.text + (m.source ? "\n출처 · " + m.source : "")),
     ...(report.outcome ? ["진행 결과", report.outcome.state, report.outcome.institution, "부족액 "+redesignFunding(report.outcome).gap+"만원", redesignFunding(report.outcome).action, "고객 만족도 "+report.outcome.satisfaction, report.outcome.reason] : []),
     ...(report.strategy && !report.extendedAssessment?.result.gates.length && !report.automaticScore?.result.hold && !d.structure && d.status!=="현재 곤란" ? ["입력 후보별 자금 비교",...compareFunding(report.strategy).map((r,i)=>"비교안 "+(i+1)+" · "+r.allocations.map(a=>a.institution+" "+a.amount.toFixed(2)+"만원").join(" + ")+" / 부족액 "+r.gap.toFixed(2)+"만원 / 보수적 총비용 "+r.cost.toFixed(2)+"만원 / 초기 월 상환부담 "+r.monthly.toFixed(2)+"만원"),...report.strategy.candidates.map(c=>c.institution+" · "+c.source+" · 확인일 "+c.checkedOn),"기관 승인과 실제 제안 조건은 별도 확인이 필요합니다."] : []),
   ].join("\n\n");
