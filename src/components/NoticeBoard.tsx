@@ -2,40 +2,47 @@
 import { useEffect, useId, useState } from "react";
 import { memberClient as db } from "../member-client";
 import { isCurrentNotice, matchesNotice, Notice, safeOfficialLink, koreaDate } from "../engines/notices";
-
+import {usesPublicPages} from '../public-site.mjs';
+type PublicNotice=Notice & {firstSeen?:string;lastSeen?:string};
 export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initialRegion?: string; initialSector?: string }) {
-  const heading=useId();
-  const [rows,setRows] = useState<Notice[]>([]);
-  const [region,setRegion] = useState(initialRegion);
-  const [sector,setSector] = useState(initialSector);
-  const [message,setMessage] = useState("검증된 공고를 확인하고 있어요.");
-  const [revision,setRevision] = useState(0);
-  const [loaded,setLoaded] = useState(false);
-  useEffect(() => { let active=true; setLoaded(false);
-    void db.from("bareunfund_notices").select("id,title,institution,source_url,summary,regions,sectors,starts_on,ends_on,status,revision,verified_at,review_note")
-      .eq("status","verified").order("verified_at",{ascending:false}).limit(200).then(({data,error})=>{
-        if(!active)return;
-        setRows(error?[]:(data||[]) as Notice[]); setLoaded(!error);
-        setMessage(error?"공고를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.":"최근 검증한 공고 최대 200건을 표시합니다. 지역·업종 일치는 신청 자격 확정을 뜻하지 않아요.");
-      }); return()=>{active=false;};
-  },[revision]);
-  const visible=rows.filter(n=>isCurrentNotice(n)&&matchesNotice(n,region.trim(),sector.trim()));
-  return <section className="document-tools" aria-labelledby={heading}>
-    <h2 id={heading}>우리 기업에 맞는 공고 찾아보기</h2>
-    <p>담당자가 원문을 확인한 공고만 보여드립니다. 마감일이 없으면 예산 소진 여부를 신청처에서 다시 확인해 주세요.</p>
-    <div className="admin-toolbar"><label>사업장 지역<input value={region} onChange={e=>setRegion(e.target.value)} placeholder="예: 서울" maxLength={80}/></label>
-      <label>업종<input value={sector} onChange={e=>setSector(e.target.value)} placeholder="예: 제조" maxLength={80}/></label>
-      <button type="button" onClick={()=>setRevision(x=>x+1)}>공고 새로고침</button></div>
-    <p role="status">{message}</p>
-    {loaded && !visible.length && <p>현재 조건에 맞는 검증 완료 공고가 없습니다. 자동수집 API는 계약·발급 후 연결하며, 그 전에는 운영자가 공식 공고를 등록하고 검증합니다.</p>}
-    <div className="question-results">{visible.map(n=><article key={n.id} className="admin-panel"><h3>{n.title}</h3><p>{n.institution} · {n.regions.join(", ")||"지역 조건 원문 확인"}</p><p>{n.summary}</p>
-      <p>접수 기간 · {n.starts_on||"시작일 원문 확인"} ~ {n.ends_on||"예산 소진 등 종료조건 확인"}</p>
-      <p>검증일 · {n.verified_at?.slice(0,10)} / 공고 버전 {n.revision}</p>
-      {safeOfficialLink(n.source_url)&&<a href={safeOfficialLink(n.source_url)!} target="_blank" rel="noopener noreferrer">공식 공고와 신청 조건 확인</a>}
-    </article>)}</div>
-  </section>;
+ const heading=useId();const [rows,setRows]=useState<PublicNotice[]>([]);const [verified,setVerified]=useState<Notice[]>([]);
+ const [region,setRegion]=useState(initialRegion),[sector,setSector]=useState(initialSector);
+ const [message,setMessage]=useState('이번 달 공고를 확인하고 있어요.');
+ const [revision,setRevision]=useState(0),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false);
+ useEffect(()=>{let active=true;let timer:ReturnType<typeof setTimeout>|undefined;const controller=new AbortController();let polls=0;
+  void db.from('bareunfund_notices').select('id,title,institution,source_url,summary,regions,sectors,starts_on,ends_on,status,revision,verified_at,review_note').eq('status','verified').limit(200).then(({data})=>{if(active)setVerified((data||[]) as Notice[]);});
+  const endpoint=`${usesPublicPages()?'https://chat.barunfund.kr':''}/api/chat?resource=notices`;
+  async function load(){setBusy(true);try{
+   const response=await fetch(endpoint,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Unavailable');
+   const data=await response.json();if(!Array.isArray(data.cards)||!Array.isArray(data.sources))throw Error('Invalid response');if(!active)return;
+   setRows(data.cards.map((n:PublicNotice)=>({...n,status:'pending',verified_at:null,revision:1,review_note:''})));
+   setLoaded(true);
+   const ready=data.sources.filter((s:{state:string})=>s.state==='ready');
+   const failed=data.sources.filter((s:{state:string})=>s.state==='error');
+   const unavailable=data.sources.filter((s:{state:string})=>s.state==='unconfigured');
+   const checked=ready.map((s:{name:string;checkedAt:string})=>`${s.name} ${new Date(s.checkedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}`).join(' · ');
+   setMessage(`${data.month} 접수 가능한 공고 ${data.cards.length}건. ${data.collecting?'최신 공고를 가져오는 중이에요.':checked?`최근 확인: ${checked}`:'연결된 공고가 아직 없어요.'}${failed.length?' 일부 기관 연결에 실패해 마지막 저장 자료를 보여드려요.':''}${unavailable.length?` ${unavailable.map((s:{name:string})=>s.name).join(', ')} 연결 설정이 필요해요.`:''}`);
+   if(data.collecting&&polls++<60){timer=setTimeout(()=>void load(),5000);}else setBusy(false);
+  }catch{if(active){setBusy(false);setMessage('공고를 불러오지 못했어요. 잠시 후 새로고침해 주세요.');}}}
+  void load();return()=>{active=false;controller.abort();if(timer)clearTimeout(timer);};
+ },[revision]);
+ const manual=verified.filter(n=>isCurrentNotice(n));const officialUrls=new Set(manual.map(n=>n.source_url));
+ const visible:PublicNotice[]=[...manual,...rows.filter(n=>!officialUrls.has(n.source_url))].filter(n=>matchesNotice(n,region.trim(),sector.trim()));
+ return <section className="document-tools" aria-labelledby={heading}>
+  <h2 id={heading}>우리 기업에 맞는 공고 찾아보기</h2>
+  <p>이번 달 접수 가능한 공식 공고를 자동으로 모아 보여드려요. 자동 수집 자료이며, 신청 자격과 예산 소진 여부는 원문에서 확인해 주세요.</p>
+  <div className="admin-toolbar"><label>사업장 지역<input value={region} onChange={e=>setRegion(e.target.value)} placeholder="예: 서울" maxLength={80}/></label>
+   <label>업종<input value={sector} onChange={e=>setSector(e.target.value)} placeholder="예: 제조" maxLength={80}/></label>
+   <button type="button" disabled={busy} onClick={()=>setRevision(x=>x+1)}>{busy?'공고 확인 중…':'공고 새로고침'}</button></div>
+  <p role="status">{message}</p>
+  <p>방문할 때 자동 확인하고, 새 자료는 최대 1시간 간격으로 가져옵니다. 마감되거나 수집 목록에서 제외된 공고는 1개월 보관 후 자동 삭제합니다. 지역·업종 정보가 없는 공고도 표시되므로 원문을 확인해 주세요.</p>
+  {loaded&&!visible.length&&<p>현재 조건에 맞는 이번 달 공고가 없습니다.</p>}
+  <div className="question-results">{visible.slice(0,200).map(n=><article key={n.id} className="admin-panel"><h3>{n.title}</h3><p>{n.institution} · {n.regions.join(', ')||'지역 조건 원문 확인'}</p><p>{n.summary}</p>
+   <p>접수 기간 · {n.starts_on||'시작일 원문 확인'} ~ {n.ends_on||'예산 소진 등 종료조건 확인'}</p><p>{n.status==='verified'?`담당자 확인 완료 · ${n.verified_at?.slice(0,10)}`:`공식기관 자동 수집 · 확인일 ${n.lastSeen} · 담당자 검증 전`}</p>
+   {safeOfficialLink(n.source_url)&&<a href={safeOfficialLink(n.source_url)!} target="_blank" rel="noopener noreferrer">공식 공고와 신청 조건 확인</a>}
+  </article>)}</div>{visible.length>200&&<p>조회 결과 중 200건을 표시합니다. 지역 조건으로 좁혀 주세요.</p>}
+ </section>;
 }
-
 export function NoticeOperations({user}:{user:string}) {
   const [operator,setOperator]=useState(false);
   const [rows,setRows]=useState<Notice[]>([]);

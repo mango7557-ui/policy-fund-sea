@@ -1,3 +1,4 @@
+import {noticeRequest} from '../../../server/notice-http';
 import {briefingRequest} from '../../../server/briefing-http';
 import {MONTHLY_LIMIT,budgetKrw,accountingKrwPerUsd,openAIChat,openAIKey,OPENAI_MODEL} from '../../../server/openai-chat';
 import { NextRequest, NextResponse } from "next/server";
@@ -52,6 +53,7 @@ const OLLAMA_BASE_URL =
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen2.5:7b";
 
 export async function OPTIONS(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   return new NextResponse(null, { status: 204, headers: process.env.NODE_ENV === "development" ? CORS_HEADERS : {} });
 }
@@ -139,6 +141,7 @@ function resolveGeminiConfig(clientKey?: string): {
 }
 
 export async function GET(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   const ollama = await checkOllamaStatus();
   if(openAIKey())return jsonWithCors({scoreVersion:automaticScoreVersion,extendedVersion,connected:false,configured:true,provider:"openai",model:OPENAI_MODEL,budgetUsd:MONTHLY_LIMIT/1_000_000,budgetKrw,accountingKrwPerUsd,verification:"requires-live-request"});
@@ -279,6 +282,7 @@ async function callGeminiChat(params: {
 }
 
 export async function POST(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   if (process.env.NODE_ENV === "production") {
     const origin = req.headers.get("origin");
