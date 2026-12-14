@@ -693,8 +693,8 @@ export default function FundSeaExperience() {
       return value ? [q.text+" "+value.label] : [];
     });
     const context = "\n[바름이 상담 진행 정보] 이미 확인한 답: "+facts.join(" / ")+
-      "\n화면에서 이어서 표시할 질문: "+(ask||"없음")+
-      "\n방금 말에 친근한 존댓말로 짧게 답하세요. 궁금한 점부터 설명하고 인사나 위로를 반복하지 마세요. 질문은 화면이 붙이므로 답변 본문만 작성하세요. 이름은 바름이입니다.";
+      "\n다음 진단 질문은 별도로 표시됩니다."+
+      "\n방금 말에 친근한 존댓말로 짧게 답하세요. 궁금한 점부터 설명하고 인사나 위로를 반복하지 마세요. 이미 확인한 답만 바탕으로 지금 상황에 맞는 한 문장으로 응답하세요. 확인 요청이나 질문, 다음 단계 예고는 생략하세요. 이름은 바름이입니다.";
     for (const url of await chatEndpoints()) {
       try {
         const res = await fetch(url, {
@@ -713,10 +713,12 @@ export default function FundSeaExperience() {
             await deliverHumanLikeAssistantTurn(runId,{text:data.error||"잠시 후 다시 말씀해 주세요.",source:"AI 상담 연결 안내"});
             return;
           }
-          const body=String(data.text).replace(/정책\uC774/g,"바름이").replace(/정책아/g,"바름아")
+          const lead=String(data.text).replace(/정책\uC774/g,"바름이").replace(/정책아/g,"바름아")
             .split(/(?<=[.!?。！？])\s+|\n+/).filter(line=>!/[?？]|상담 진행 정보|화면에서 이어서/.test(line) && !previous.includes(line.trim())).join(" ").trim();
+          const terms=ask.split(/\s+/).filter(w=>w.length>2).map(w=>w.slice(0,2));
+          const body=ask && !direct ? lead.split(/(?<=[.!])\s+/).filter(line=>!/(?:주세요|주시면|알려|여쭤|확인해|확인해야|있으신지|말씀해|궁금해)/.test(line) && !terms.some(w=>line.includes(w))).slice(0,1).join("") : lead;
           const text=[result,body,ask].filter(Boolean).join("\n\n");
-          await deliverHumanLikeAssistantTurn(runId,text?{text,source:data.source}:{text:direct?"궁금하신 부분을 조금만 더 설명해 주시겠어요?":"아래 보기에서 가까운 답을 골라도 괜찮아요.",source:"바른자금 기본 진단"});
+          await deliverHumanLikeAssistantTurn(runId,text?{text,source:body?data.source:"바른자금 기본 진단"}:{text:direct?"궁금하신 부분을 조금만 더 설명해 주시겠어요?":"아래 보기에서 가까운 답을 골라도 괜찮아요.",source:"바른자금 기본 진단"});
           return;
         }
       }catch{ /* Use the labelled local fallback when offline. */ }
