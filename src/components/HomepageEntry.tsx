@@ -73,6 +73,7 @@ export function SiteHeader({ onStart }: { onStart: () => void }) {
       </div>
       <nav id="bf-mobile-menu" className="bf-mobile-nav" aria-label="모바일 주 메뉴" hidden={!open}>
         {links.map(([href, title]) => <a key={href} href={href} onClick={() => setOpen(false)}>{title}<ArrowRight size={15} aria-hidden="true" /></a>)}
+        <a href="./ebook.html">경영지원 E-북<ArrowRight size={15} aria-hidden="true" /></a>
       </nav>
     </header>
   );
@@ -85,7 +86,7 @@ export function FundingEntry({ onStart, onTopic, busy }: {
   <div className="fc-hero">
    <div className="fc-hero-copy"><p className="fc-audience"><ShieldCheck size={19} aria-hidden="true"/>중소기업·소상공인 자금 진단</p>
     <h1>우리 회사에 맞는 자금,<br/>어디서 시작할까요?</h1>
-    <p className="fc-description">자금이 필요한 이유를 알려주세요.<br/>검토할 자금 유형과 준비할 서류를 정리해 드려요.</p>
+    <p className="fc-description">자금이 필요한 이유를 알려주세요.<br/>검토할 자금과 준비 서류를 정리해 드려요.</p>
     <div className="fc-actions"><button type="button" onClick={onStart}>무료 진단 시작 <ArrowRight size={19} aria-hidden="true"/></button><a href="#entry-how">이용 방법 보기 <ArrowDownRight size={17} aria-hidden="true"/></a></div>
    </div>
    <img className="fc-hero-art" src="./bareun-figcraft-hero.png" alt="가게와 자금 진단 서류를 표현한 일러스트" width="1536" height="1024" fetchPriority="high"/>
