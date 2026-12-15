@@ -50,3 +50,5 @@ html[data-theme] .journey-steps strong{font-size:17px}
 
 /* Mobile conversation gestures scroll the full page. */
 @media (max-width:767px){html[data-theme] .workspace .chat-stream{flex:0 0 auto;max-height:none;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y pinch-zoom}}
+
+html[data-theme] .workspace .chat-stream{overscroll-behavior-y:auto}
