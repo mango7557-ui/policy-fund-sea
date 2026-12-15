@@ -67,7 +67,7 @@ try {
     $adminPage = Invoke-WebRequest 'http://127.0.0.1:38571/admin' -UseBasicParsing -TimeoutSec 20
     if ($adminPage.StatusCode -ne 200 -or $adminPage.Content -notmatch 'ma-login') { throw 'New admin page not found.' }
     $adminStatus = Invoke-RestMethod 'http://127.0.0.1:38571/api/chat?resource=admin' -TimeoutSec 20
-    if ($adminStatus.initialized -isnot [bool]) { throw 'Admin account endpoint unavailable.' }
+    if ($adminStatus.initialized -isnot [bool] -or $adminStatus.version -ne '20261215.2') { throw 'Updated admin account endpoint unavailable.' }
     try {
         $null = Invoke-WebRequest 'http://127.0.0.1:38571/api/chat?resource=admin' -Method Post -ContentType 'application/json' -Body '{"action":"dashboard.list"}' -UseBasicParsing -TimeoutSec 20
         throw 'Unauthenticated administrator access was accepted.'
@@ -86,7 +86,7 @@ try {
         }
         Write-Output "First account setup code file: $codeFile (do not share its contents in chat)."
     }
-    $result = [ordered]@{installed=$true;adminVersion='20261215';adminPage=200;anonymousAccess=401;homepage=200;briefings=200;notices=200;backup=$backup;checkedAt=(Get-Date -Format o)}
+    $result = [ordered]@{installed=$true;adminVersion='20261215.2';adminPage=200;anonymousAccess=401;homepage=200;briefings=200;notices=200;backup=$backup;checkedAt=(Get-Date -Format o)}
     $result | ConvertTo-Json | Tee-Object -FilePath (Join-Path $backup 'result.json')
     Write-Output 'ADMIN INSTALL COMPLETE. Existing keys, account and stored data were preserved.'
 } catch {

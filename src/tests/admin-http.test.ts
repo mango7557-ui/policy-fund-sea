@@ -10,6 +10,10 @@ afterEach(()=>{fs.rmSync(dir,{recursive:true,force:true});for(const [key,value] 
 const call=(body:unknown,origin='https://barunfund.kr')=>adminRequest(new NextRequest('https://chat.barunfund.kr/api/chat?resource=admin',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
 async function login(){const r=await call({action:'setup',bootstrapToken:'test-bootstrap-secret-only',username:'master',password:'Test-password-123!'});expect(r.status).toBe(200);return (await r.json()).token as string;}
 describe('master administrator HTTP workflow',()=>{
+ it('exposes only initialization state and the deployed administrator version',async()=>{
+   const response=await call({action:'status'});
+   expect(await response.json()).toEqual({initialized:false,version:'20261215.2'});
+ });
  it('rejects unauthorized reads and cross-origin writes before disclosure',async()=>{
    expect((await call({action:'dashboard.list'})).status).toBe(401);
    expect((await call({action:'setup'},'https://evil.example')).status).toBe(403);

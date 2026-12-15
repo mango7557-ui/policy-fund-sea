@@ -7,6 +7,7 @@ import {readBriefings, saveBriefing, BriefingError} from './briefing-store';
 
 const origins = new Set(['https://barunfund.kr','https://www.barunfund.kr','https://mango7557-ui.github.io']);
 const maxBytes = 950 * 1024;
+const adminStatus = () => ({...adminAuthStatus(), version:'20261215.2'});
 async function limitedJson(req:NextRequest) {
   if(req.headers.get('content-type')?.split(';')[0] !== 'application/json') throw new AdminAuthError(415,'입력 형식을 확인해 주세요.');
   if(!req.body) throw new AdminAuthError(400,'요청 내용이 없습니다.');
@@ -23,12 +24,12 @@ export async function adminRequest(req:NextRequest) {
   const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers});
   if(!allowed)return reply({error:'바른자금 관리자 화면에서 이용해 주세요.'},403);
   if(req.method==='OPTIONS')return new NextResponse(null,{status:204,headers});
-  if(req.method==='GET'){try{return reply(adminAuthStatus());}catch{return reply({error:'관리자 계정 저장소를 확인해 주세요.'},503);}}
+  if(req.method==='GET'){try{return reply(adminStatus());}catch{return reply({error:'관리자 계정 저장소를 확인해 주세요.'},503);}}
   if(req.method!=='POST')return reply({error:'지원하지 않는 요청입니다.'},405);
   try {
     const input=await limitedJson(req);
     switch(input.action){
-      case 'status':return reply(adminAuthStatus());
+      case 'status':return reply(adminStatus());
       case 'setup':return reply(setupAdmin(input));
       case 'login':return reply(loginAdmin(input));
     }
