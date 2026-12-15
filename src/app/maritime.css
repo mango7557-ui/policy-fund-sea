@@ -49,4 +49,4 @@ html[data-theme] .journey-steps strong{font-size:17px}
 @media(prefers-reduced-motion:reduce){.journey-progress>span{transition:none}}
 
 /* Mobile conversation gestures scroll the full page. */
-@media (max-width:767px){.chat-stream{flex:0 0 auto;max-height:none;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y pinch-zoom}}
+@media (max-width:767px){html[data-theme] .workspace .chat-stream{flex:0 0 auto;max-height:none;overflow-y:visible;overscroll-behavior-y:auto;touch-action:pan-y pinch-zoom}}
