@@ -92,6 +92,14 @@ try {
 } catch {
     $failure = $_.Exception.Message
     foreach ($path in $existing) { Copy-Item -LiteralPath (Join-Path $backup $path) -Destination (Join-Path $site $path) -Force }
+    foreach ($item in $items) {
+        if ($existing -contains $item.path) { continue }
+        $addedFile = [IO.Path]::GetFullPath((Join-Path $site $item.path))
+        if (!$addedFile.StartsWith($site + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Recovery target is outside the site folder.' }
+        if ((Test-Path -LiteralPath $addedFile -PathType Leaf) -and (Get-FileHash -LiteralPath $addedFile -Algorithm SHA256).Hash -eq $item.sha256) {
+            Remove-Item -LiteralPath $addedFile -Force
+        }
+    }
     Copy-Item -LiteralPath (Join-Path $backup 'production-release.txt') -Destination $manifest -Force
     if ($switched) {
         $listeners = @(Get-NetTCPConnection -LocalPort 38571 -State Listen -ErrorAction SilentlyContinue)
