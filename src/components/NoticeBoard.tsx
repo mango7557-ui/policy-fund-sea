@@ -2,14 +2,18 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { memberClient as db } from "../member-client";
 import { isCurrentNotice, matchesNotice, Notice, safeOfficialLink, koreaDate } from "../engines/notices";
+import { resolveFundingAlias, type FundingAliasCandidate } from "../engines/funding-alias";
 import {usesPublicPages} from '../public-site.mjs';
-import {MapPin, Building2, RefreshCw, ArrowUpRight, ChevronLeft, ChevronRight} from 'lucide-react';
+import {MapPin, Building2, RefreshCw, ArrowUpRight, ChevronLeft, ChevronRight, Search} from 'lucide-react';
 type PublicNotice=Notice & {firstSeen?:string;lastSeen?:string};
+const availabilityLabels:Record<FundingAliasCandidate['availability'],string>={OPEN:'접수기간 내 · 원문 재확인',CLOSED:'접수 종료',UPCOMING:'접수 시작 전',SOURCE_UNKNOWN:'최신 공고 확인 필요'};
 export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initialRegion?: string; initialSector?: string }) {
  const heading=useId();const [rows,setRows]=useState<PublicNotice[]>([]);const [verified,setVerified]=useState<Notice[]>([]);
  const rail=useRef<HTMLDivElement>(null);
  const move=(direction:number)=>{const el=rail.current;if(el)el.scrollBy({left:direction*(el.clientWidth+16),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
  const [region,setRegion]=useState(initialRegion),[sector,setSector]=useState(initialSector);
+ const [fundingQuery,setFundingQuery]=useState(''),[submittedQuery,setSubmittedQuery]=useState('');
+ const fundingInput=useRef<HTMLInputElement>(null);
  const [message,setMessage]=useState('이번 달 공고를 확인하고 있어요.');
  const [warning,setWarning]=useState('');
  const [revision,setRevision]=useState(0),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false);
@@ -33,16 +37,40 @@ export function NoticeBoard({ initialRegion = "", initialSector = "" }: { initia
  },[revision]);
  const manual=verified.filter(n=>isCurrentNotice(n));const officialUrls=new Set(manual.map(n=>n.source_url));
  const visible:PublicNotice[]=[...manual,...rows.filter(n=>!officialUrls.has(n.source_url))].filter(n=>matchesNotice(n,region.trim(),sector.trim()));
+ const catalogUrls=new Set(verified.map(n=>n.source_url));
+ const searchCatalog=[...verified,...rows.filter(n=>!catalogUrls.has(n.source_url))].filter(n=>matchesNotice(n,region.trim(),sector.trim()));
+ const aliasResult=submittedQuery?resolveFundingAlias(submittedQuery,searchCatalog):null;
  return <section className="document-tools notice-board" aria-labelledby={heading}>
   <div className="notice-heading"><div><h2 id={heading}>우리 기업에 맞는 공고</h2><p>새로운 지원 기회, 여기서 찾아보세요.</p></div><span className="notice-month">{Number(koreaDate().slice(5,7))}월 접수 공고</span></div>
   <div className="notice-search-panel"><div className="notice-search-intro"><strong>어디에서, 어떤 사업을 하시나요?</strong><span>지역과 업종을 입력하면 목록을 좁힐 수 있어요.</span></div>
    <div className="notice-search-fields"><label><span><MapPin size={17} aria-hidden="true"/> 사업장 지역</span><input value={region} onChange={e=>setRegion(e.target.value)} placeholder="지역을 입력하세요 · 예: 서울" maxLength={80}/></label>
     <label><span><Building2 size={17} aria-hidden="true"/> 업종</span><input value={sector} onChange={e=>setSector(e.target.value)} placeholder="업종을 입력하세요 · 예: 제조" maxLength={80}/></label>
     <button className="notice-refresh" type="button" disabled={busy} onClick={()=>setRevision(x=>x+1)}><RefreshCw size={18} aria-hidden="true"/>{busy?'확인 중…':'최신 공고 확인'}</button></div>
+   <form className="notice-alias-search" role="search" aria-label="자금 이름으로 공고 후보 찾기" onSubmit={event=>{event.preventDefault();setSubmittedQuery(fundingQuery.trim());}}>
+    <label htmlFor={heading+'-funding-name'}>자금 이름이나 목적</label>
+    <div className="notice-alias-input-row"><input ref={fundingInput} id={heading+'-funding-name'} type="search" value={fundingQuery} onChange={event=>{setFundingQuery(event.target.value);if(!event.target.value.trim())setSubmittedQuery('');}} maxLength={200} placeholder="예: 성장독려자금, 시설 투자" aria-describedby={heading+'-alias-help'}/>
+     <button type="submit"><Search size={18} aria-hidden="true"/>공고 후보 찾기</button>
+     <button type="button" className="notice-alias-reset" disabled={!fundingQuery&&!submittedQuery} onClick={()=>{setFundingQuery('');setSubmittedQuery('');fundingInput.current?.focus();}}>검색 지우기</button>
+    </div>
+    <p id={heading+'-alias-help'}>정확한 이름을 몰라도 괜찮아요. 비슷한 목적의 공고를 찾은 뒤 공식 명칭과 신청 조건을 확인해요.</p>
+   </form>
   </div>
   {warning&&<p className="notice-warning" role="status">{warning}</p>}
-  {loaded&&!visible.length&&<div className="notice-empty"><strong>조건에 맞는 공고가 아직 없어요.</strong><p>지역이나 업종을 바꿔 다시 살펴보세요.</p>{(region||sector)&&<button type="button" onClick={()=>{setRegion('');setSector('');}}>전체 공고 보기</button>}</div>}
-  {!!visible.length&&<><div className="notice-navigation"><span>{region||sector?'검색 결과':'살펴볼 공고'} <strong>{visible.length}</strong>건 <small>카드를 누르면 공식 공고로 이동해요</small></span><div>
+  <div role="status" aria-live="polite" aria-atomic="true" className="notice-alias-announcement">{aliasResult&&<p>“{aliasResult.query}” · 공고 후보 {aliasResult.candidates.length}건. {aliasResult.message}</p>}</div>
+  {aliasResult&&<section className="notice-alias-results" aria-labelledby={heading+'-alias-title'}>
+   <h3 id={heading+'-alias-title'}>자금 이름 확인 결과</h3><p>{aliasResult.clarificationQuestion}</p>
+   {(region||sector)&&<p>지역·업종 필터가 적용되어 있어요. <button type="button" onClick={()=>{setRegion('');setSector('');}}>지역·업종 조건 해제</button></p>}
+   {!searchCatalog.length&&<p>{busy?'공고를 불러오는 중이에요. 수집된 공고부터 다시 확인합니다.':'현재 불러온 공고가 없습니다. 최신 공고를 확인하거나 기관의 원문에서 찾아주세요.'}</p>}
+   {!!aliasResult.candidates.length&&<><p className="notice-alias-caution">아래는 확인할 후보입니다. 접수기간 내 공고도 예산·접수 상태와 업종·업력 등 자격조건을 원문에서 다시 확인해야 합니다.</p>
+    <ul className="notice-alias-list">{aliasResult.candidates.map(candidate=><li key={candidate.id}><article>
+     <div className="notice-alias-meta"><span className={'notice-alias-state state-'+candidate.availability.toLowerCase()}>{availabilityLabels[candidate.availability]}</span><span>{candidate.nameMatch==='exact'?'이름 일치 · 조건 확인 필요':'유사 목적 · 명칭 확인 필요'}</span></div>
+     <h4>{candidate.officialName}</h4><p className="notice-alias-agency">{candidate.institution}</p>
+     <p>{candidate.reason}</p><p className="notice-alias-source">기록된 확인일 · {candidate.checkedAt?new Date(candidate.checkedAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'미확인'} · 자료 버전 {candidate.revision}</p>
+     <a href={candidate.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={candidate.officialName+', 공식 공고 새 창으로 보기'}>공식 공고 보기 <ArrowUpRight size={16} aria-hidden="true"/></a>
+    </article></li>)}</ul></>}
+  </section>}
+  {!aliasResult&&loaded&&!visible.length&&<div className="notice-empty"><strong>조건에 맞는 공고가 아직 없어요.</strong><p>지역이나 업종을 바꿔 다시 살펴보세요.</p>{(region||sector)&&<button type="button" onClick={()=>{setRegion('');setSector('');}}>전체 공고 보기</button>}</div>}
+  {!aliasResult&&!!visible.length&&<><div className="notice-navigation"><span>{region||sector?'검색 결과':'살펴볼 공고'} <strong>{visible.length}</strong>건 <small>카드를 누르면 공식 공고로 이동해요</small></span><div>
    <button type="button" aria-label="이전 공고 보기" aria-controls={heading+'-cards'} onClick={()=>move(-1)}><ChevronLeft size={20}/></button>
    <button type="button" aria-label="다음 공고 보기" aria-controls={heading+'-cards'} onClick={()=>move(1)}><ChevronRight size={20}/></button>
   </div></div><div ref={rail} id={heading+'-cards'} className="notice-card-rail" role="region" aria-label="공고 카드 목록, 좌우로 스크롤" tabIndex={0}>

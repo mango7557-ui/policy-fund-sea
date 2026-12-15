@@ -1,6 +1,8 @@
 "use client";
 
 import { CardNews } from "./CardNews";
+import { ChatDataRequests } from "./ChatDataRequests";
+import type { DataSuggestion } from "../engines/data-requests";
 import { useEffect, useRef, useState } from "react";
 import { usesPublicPages } from "../public-site.mjs";
 import {
@@ -25,6 +27,8 @@ import {
   Answers,
   AnswerKey,
   nextQuestion,
+  relevantDiagnosisQuestions,
+  reviseAnswer,
   interviewReply,
   consultationWording,
   freeDiagnosis,
@@ -54,6 +58,8 @@ import guide from "../data/management-guide.json";
 import { FundingNeeds } from "./FundingNeeds";
 import { ConsultationCases } from "./ConsultationCases";
 import { NoticeBoard } from "./NoticeBoard";
+import { ResponsibilityRiskCheck } from "./ResponsibilityRiskCheck";
+import type { RepresentativeRiskAssessment } from "../engines/representative-risk";
 
 import { matchTraining, parseTrainingStore, readLocalTraining, trainingPrompt, TrainingEntry, TRAINING_EVENT } from "../engines/training";
 
@@ -201,6 +207,8 @@ function nowTimeLabel(): string {
 
 export default function FundSeaExperience() {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [dataSuggestions,setDataSuggestions] = useState<DataSuggestion[]>([]);
+  const [requestReset,setRequestReset] = useState(0);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [typingStatusText, setTypingStatusText] = useState("바름이가 메시지를 읽고 있어요...");
@@ -209,6 +217,8 @@ export default function FundSeaExperience() {
   const [purpose, setPurpose] = useState("");
   const [saved, setSaved] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
+  const [responsibilityRisk, setResponsibilityRisk] = useState<RepresentativeRiskAssessment | null>(null);
+  const [includeResponsibilityRisk, setIncludeResponsibilityRisk] = useState(false);
   const [diagnosisStarted, setDiagnosisStarted] = useState(false);
   const [aiEngine, setAiEngine] = useState<"ollama" | "gemini">("ollama");
   const [ollamaModel, setOllamaModel] = useState<string>("qwen2.5:7b");
@@ -247,7 +257,8 @@ export default function FundSeaExperience() {
 
   const question = nextQuestion(answers);
   const result = freeDiagnosis(answers);
-  const answeredCount = DIAGNOSIS_QUESTIONS.filter(item => Boolean(answers[item.key])).length;
+  const relevantQuestions = relevantDiagnosisQuestions(answers);
+  const answeredCount = relevantQuestions.filter(item => Boolean(answers[item.key])).length;
   const consultationActive = messages.some(message => message.role === "user") || answeredCount > 0;
   const journeyStage = result.complete ? 3 : answeredCount >= 3 ? 2 : consultationActive ? 1 : 0;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -342,7 +353,7 @@ export default function FundSeaExperience() {
       if (e.key === "Escape") setModal(null);
       if (e.key === "Tab") {
         const controls =
-          dialog.current?.querySelectorAll<HTMLButtonElement>("button");
+          dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]');
         if (!controls?.length) return;
         const first = controls[0];
         const last = controls[controls.length - 1];
@@ -576,6 +587,7 @@ export default function FundSeaExperience() {
         if (res.ok && contentType.includes("application/json")) {
           const data = await res.json();
           if (data && typeof data.text === "string") {
+            if(Array.isArray(data.dataRequests))setDataSuggestions(data.dataRequests);
             setOpenAIConfigured(data.provider === "openai");
             setAiConnected(
               data.provider === "openai" || data.provider === "ollama" || data.provider === "gemini"
@@ -708,6 +720,7 @@ export default function FundSeaExperience() {
         const data=await res.json();
         if(activeRunId.current!==runId)return;
         if(data.provider==="openai"){
+          if(Array.isArray(data.dataRequests))setDataSuggestions(data.dataRequests);
           setOpenAIConfigured(true);
           setAiConnected(res.ok && !!data.text);
           if(!res.ok || !data.text){
@@ -858,6 +871,7 @@ export default function FundSeaExperience() {
   };
 
   const reset = () => {
+    setDataSuggestions([]);setRequestReset(value=>value+1);
     activeRunId.current += 1;
     if (responseTimer.current) clearTimeout(responseTimer.current);
     setMessages([]);
@@ -902,6 +916,7 @@ export default function FundSeaExperience() {
           }}/>
           <BusinessBranchFields answers={answers.branch || {}} onChange={branch => { setAnswers(previous => ({ ...previous, branch })); setDiagnosisStarted(true); setSaved(false); }} />
           <div className="workspace-label"><span><i /> 바름이 상담실</span><p>대표님의 이야기가, 진단의 시작입니다.</p><span>무료 사전 진단</span></div>
+          <p className="chat-response-status" role="status" aria-live="polite" aria-atomic="true">{busy ? "바름이가 답변을 준비하고 있어요." : messages.filter(message => message.role === "assistant").at(-1)?.text || "무료 상담을 시작할 수 있어요."}</p>
           <div className="workspace" id="consultation" role="region" aria-label="자금 상담" tabIndex={-1}>
             <section className="sea-chat" aria-label="바름이와 상담">
               <div className="chat-top">
@@ -1008,7 +1023,7 @@ export default function FundSeaExperience() {
                     </div>
                   </div>
                 ) : (
-                  <div className="message-list" aria-live="polite" aria-busy={busy}>
+                  <div className="message-list" aria-label="상담 대화" aria-busy={busy}>
                     {messages.map((m) => (
                       <div
                         key={m.id}
@@ -1169,6 +1184,7 @@ export default function FundSeaExperience() {
                   <ShieldCheck size={12} /> 입력 정보는 현재 대화에 사용돼요.
                   주민등록번호 등 민감정보는 입력하지 마세요.
                 </p>
+                <ChatDataRequests key={requestReset} suggestions={dataSuggestions}/>
               </div>
             </section>
             <aside className="journey-card" aria-label="나의 진단 현황">
@@ -1185,11 +1201,11 @@ export default function FundSeaExperience() {
               </h2>
               <p className="journey-intro">
                 {consultationActive
-                  ? `기본 질문 ${DIAGNOSIS_QUESTIONS.length}개 중 ${answeredCount}개 응답 · 입력하신 내용 기준`
+                  ? `${answeredCount}개 항목 확인 · 기업 상황에 따라 필요한 내용을 이어서 확인해요`
                   : "편하게 말씀해 주세요. 하나씩 함께 확인할게요."}
               </p>
-              <div className="journey-progress" role="progressbar" aria-label="기본 질문 응답 현황" aria-valuemin={0} aria-valuemax={DIAGNOSIS_QUESTIONS.length} aria-valuenow={answeredCount}>
-                <span style={{width: `${answeredCount / DIAGNOSIS_QUESTIONS.length * 100}%`}} />
+              <div className="journey-progress" role="progressbar" aria-label="현재 상황에 필요한 기본 항목 응답 현황" aria-valuemin={0} aria-valuemax={relevantQuestions.length} aria-valuenow={answeredCount}>
+                <span style={{width: `${answeredCount / relevantQuestions.length * 100}%`}} />
               </div>
               <ol className="journey-steps">
                 <li className={journeyStage === 1 ? "current" : journeyStage > 1 ? "done" : ""} aria-current={journeyStage === 1 ? "step" : undefined}>
@@ -1249,8 +1265,11 @@ export default function FundSeaExperience() {
                 {result.branch.expert && <p>전문가 검토 필요 · 현재 자동 배정은 준비 중입니다.</p>}
                 <small>{result.branch.source}<br />{result.branch.notice}</small>
               </div>}
-              <ConsultationReport answers={answers} messages={messages} busy={busy} onRecheck={report => {
+              {answeredCount > 0 && <details className="answer-review"><summary>이전 답변 확인·수정</summary><p>선택을 바꾸면 현재 진단을 다시 계산해요. 이미 저장한 보고서는 바뀌지 않아요.</p>{relevantQuestions.filter(q => answers[q.key] !== undefined).map(q => <label key={q.key}>{q.text}<select value={answers[q.key]} disabled={busy} onChange={event => { setAnswers(previous => reviseAnswer(previous, q.key, event.target.value)); setSaved(false); }}>{q.choices.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}</select></label>)}</details>}
+              {responsibilityRisk && <label className="risk-report-consent"><input type="checkbox" checked={includeResponsibilityRisk} onChange={event => setIncludeResponsibilityRisk(event.target.checked)} />대표자 책임 진단 결과를 새 보고서에 포함하기<span>회원 보관을 선택하면 결과가 계정에 저장됩니다. 전문가 제공은 별도 동의가 필요합니다.</span></label>}
+              <ConsultationReport answers={answers} messages={messages} busy={busy} responsibilityRisk={includeResponsibilityRisk ? responsibilityRisk ?? undefined : undefined} onRecheck={report => {
                 reset();
+                setResponsibilityRisk(null); setIncludeResponsibilityRisk(false);
                 const profile = {...report.profile};
                 for (const key of ["year","auditYear","auditReport","audit","opinion","continuity","period","sales","debt","guarantee","filing","books","adjust"]) delete profile[key];
                 setAnswers({profile});
@@ -1269,6 +1288,7 @@ export default function FundSeaExperience() {
             </aside>
           </div>
           <CardNews />
+          <section id="responsibility-risk"><ResponsibilityRiskCheck onAssessment={value => { setResponsibilityRisk(value); setIncludeResponsibilityRisk(false); }} /></section>
           <QuestionLibrary onAsk={send} />
           <FundingNeeds onChange={plan=>setAnswers(previous=>({...previous,fundingPlan:plan||undefined}))} />
           <details className="document-tools"><summary>경영지원 가이드 · 분야별로 질문하기</summary>
@@ -1585,6 +1605,7 @@ export default function FundSeaExperience() {
                   style={{ display: "flex", gap: "6px" }}
                 >
                   <input
+                    aria-label="바름이 답변 방식 메모"
                     value={teachInput}
                     onChange={(e) => setTeachInput(e.target.value)}
                     placeholder="바름이에게 직접 가르치기 (예: 더 친근하고 짧게 말해줘)"

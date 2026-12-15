@@ -12,7 +12,7 @@ async function login(){const r=await call({action:'setup',bootstrapToken:'test-b
 describe('master administrator HTTP workflow',()=>{
  it('exposes only initialization state and the deployed administrator version',async()=>{
    const response=await call({action:'status'});
-   expect(await response.json()).toEqual({initialized:false,version:'20261215.2'});
+   expect(await response.json()).toEqual({initialized:false,version:'20261215.3',dataBankVersion:'20261215.1'});
  });
  it('rejects unauthorized reads and cross-origin writes before disclosure',async()=>{
    expect((await call({action:'dashboard.list'})).status).toBe(401);

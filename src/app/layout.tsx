@@ -7,6 +7,11 @@ import "./landing-entry.css";
 import "./landing-details.css";
 import "./service-unified.css";
 import "./master-admin.css";
+import "./notice-alias.css";
+import "./responsibility-risk.css";
+import "./diagnosis-accessibility.css";
+import "./data-bank.css";
+import "./chat-data-requests.css";
 
 export const metadata: Metadata = {
   title: "바른자금 | 기업 자금조달 진단과 상담",

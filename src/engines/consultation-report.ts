@@ -9,6 +9,7 @@ import type {AutomaticAssessment} from "../components/AutomaticScoreEditor";
 import type {ExtendedAssessment} from "../components/ExtendedAssessmentEditor";
 import { Answers, DIAGNOSIS_QUESTIONS, freeDiagnosis } from "./document-advisor";
 import { createBarunPort, type BarunPort } from "./barunport";
+import type { RepresentativeRiskAssessment } from "./representative-risk";
 
 export type ReportMessage = { role: "user" | "assistant"; text: string; time: string; source?: string };
 export type ConsultationReport = Omit<ReturnType<typeof createConsultationReport>, "barunPort"> & { barunPort?: BarunPort };
@@ -19,7 +20,7 @@ function reportId() {
   const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
   return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join("-");
 }
-export function createConsultationReport(answers: Answers, messages: ReportMessage[]) {
+export function createConsultationReport(answers: Answers, messages: ReportMessage[], responsibilityRisk?: RepresentativeRiskAssessment) {
   const id=reportId();
   const diagnosis = freeDiagnosis(answers);
   const facts = DIAGNOSIS_QUESTIONS.filter(q => answers[q.key]).map(q => ({
@@ -36,6 +37,7 @@ export function createConsultationReport(answers: Answers, messages: ReportMessa
     score: undefined as ScoreInput | undefined,
     automaticScore: undefined as AutomaticAssessment | undefined,
     extendedAssessment: undefined as ExtendedAssessment | undefined,
+    responsibilityRisk: responsibilityRisk ? structuredClone(responsibilityRisk) : undefined,
     barunPort: createBarunPort(answers, diagnosis),
     profile: answers.profile ? {...answers.profile} : undefined as CompanyProfile | undefined,
     facts: [...facts, ...profileFields(answers.profile || {}).filter(f => answers.profile?.[f.key]).map(f => ({question:f.label, answer:answers.profile![f.key]!}))],
@@ -51,6 +53,7 @@ export function reportText(report: ConsultationReport) {
   const d = report.diagnosis;
   return [
     report.title, new Date(report.createdAt).toLocaleString("ko-KR"), report.disclaimer,
+    ...(report.responsibilityRisk ? ["대표자 책임·경영위험 사전 확인", report.responsibilityRisk.disclaimer, JSON.stringify(report.responsibilityRisk, null, 2)] : []),
     ...(report.score?["바른포트 입력 영역점수",JSON.stringify(calculateBarunScore(report.score,report.diagnosis.structure||report.diagnosis.status==="현재 곤란")),report.score.evidence,"기준일 "+report.score.asOf]:[]),
     ...(report.automaticScore?["바른포트 자동 산정 · 미검증 참고 결과",JSON.stringify(report.automaticScore.result,null,2),report.automaticScore.input.evidence,"원시 입력·기준 버전",JSON.stringify(report.automaticScore.input,null,2)]:[]),
     ...(report.extendedAssessment?["특수유형·기관별·증빙 대사 · 내부 참고 결과",JSON.stringify(report.extendedAssessment.result,null,2),"확장 입력·증빙 판독 수치·지문",JSON.stringify(report.extendedAssessment.input,null,2)]:[]),

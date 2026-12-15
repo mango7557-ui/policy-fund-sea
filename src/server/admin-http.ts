@@ -4,10 +4,13 @@ import {readTraining, writeTraining} from './training-store';
 import {documentInventory, addDocument, readDocument, changeDocument, DocumentError} from './document-store';
 import {readMasterCoaching, proposeMasterChange, applyMasterProposal, cancelMasterProposal} from './master-coaching';
 import {readBriefings, saveBriefing, BriefingError} from './briefing-store';
+import {readDataBank,ingestBankDocument,changeBankVersion,syncBankDocumentAvailability} from './data-bank';
+import {readDataRequests,updateDataRequest} from './data-requests';
+import {beginDocumentUpload,addDocumentChunk,finishDocumentUpload,cancelDocumentUpload} from './document-upload';
 
 const origins = new Set(['https://barunfund.kr','https://www.barunfund.kr','https://mango7557-ui.github.io']);
 const maxBytes = 950 * 1024;
-const adminStatus = () => ({...adminAuthStatus(), version:'20261215.2'});
+const adminStatus = () => ({...adminAuthStatus(), version:'20261215.3',dataBankVersion:'20261215.1'});
 async function limitedJson(req:NextRequest) {
   if(req.headers.get('content-type')?.split(';')[0] !== 'application/json') throw new AdminAuthError(415,'입력 형식을 확인해 주세요.');
   if(!req.body) throw new AdminAuthError(400,'요청 내용이 없습니다.');
@@ -38,6 +41,22 @@ export async function adminRequest(req:NextRequest) {
       case 'account':return reply(changeAdminCredentials(input.session,input));
       case 'logout':logoutAdmin(input.session);return reply({ok:true});
       case 'dashboard.list':return reply({training:readTraining(),...documentInventory(),coaching:readMasterCoaching()});
+      case 'bank.list':return reply({bank:readDataBank()});
+      case 'bank.change':return reply({bank:changeBankVersion(input,actor.username)});
+      case 'bank.integrate': {
+        const stored=typeof input.documentId==='string'?readDocument(input.documentId):null;
+        if(!stored)throw new AdminAuthError(404,'통합할 원본 자료를 선택해 주세요.');
+        return reply(await ingestBankDocument(stored.info,stored.bytes,{familyId:input.familyId,allowConsultation:input.allowConsultation!==false,preserveExistingReference:true},actor.username));
+      }
+      case 'request.list':return reply(readDataRequests());
+      case 'request.update':{
+        const ids=readDataBank().families.flatMap(f=>f.versions.filter(v=>v.id===f.currentVersionId&&v.consultationEnabled&&v.status==='current').map(v=>v.documentId));
+        return reply(updateDataRequest(input,actor.username,ids));
+      }
+      case 'upload.begin':return reply(beginDocumentUpload(input,input.session),201);
+      case 'upload.chunk':return reply(await addDocumentChunk(input,input.session));
+      case 'upload.finish':return reply({...await finishDocumentUpload(input,input.session,actor.username),...documentInventory()},201);
+      case 'upload.cancel':return reply(await cancelDocumentUpload(input.uploadId,input.session));
       case 'training.save':return reply({training:writeTraining(input.training)});
       case 'master.history':return reply({state:readMasterCoaching()});
       case 'master.propose':return reply(proposeMasterChange(input,actor.username));
@@ -49,7 +68,8 @@ export async function adminRequest(req:NextRequest) {
         if(typeof input.base64!=='string'||!input.base64.length||input.base64.length>820000||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(input.base64))throw new AdminAuthError(400,'파일 내용을 확인해 주세요.');
         const bytes=Buffer.from(input.base64,'base64');if(bytes.length>600*1024)throw new AdminAuthError(413,'파일은 600KB 이하여야 합니다.');
         if(typeof input.name!=='string'||!/\.(txt|md|pdf|docx|png|jpe?g|webp|csv|xlsx)$/i.test(input.name))throw new AdminAuthError(400,'문서 또는 사진 파일을 선택해 주세요.');
-        return reply({document:addDocument(input.name,input.category??'학습 자료',input.note??'',bytes),...documentInventory()},201);
+        const document=addDocument(input.name,input.category??'학습 자료',input.note??'',bytes);
+        return reply({document,...await ingestBankDocument(document,bytes,{familyId:input.familyId,allowConsultation:input.allowConsultation!==false},actor.username),...documentInventory()},201);
       }
       case 'document.download': {
         if(typeof input.id!=='string')throw new AdminAuthError(400,'자료를 선택해 주세요.');const document=readDocument(input.id);if(!document)throw new AdminAuthError(404,'자료를 찾지 못했습니다.');
@@ -57,7 +77,12 @@ export async function adminRequest(req:NextRequest) {
       }
       case 'document.change': {
         if(!['edit','trash','restore'].includes(input.operation))throw new AdminAuthError(400,'변경 방식을 확인해 주세요.');
-        changeDocument(input.id,input.revision,input.operation,input);return reply(documentInventory());
+        const changed=changeDocument(input.id,input.revision,input.operation,input);
+        if(input.operation!=='edit'){
+          try{syncBankDocumentAvailability(input.id,input.operation==='restore',actor.username);}
+          catch(error){changeDocument(input.id,changed.revision??changed.id,input.operation==='restore'?'trash':'restore');throw error;}
+        }
+        return reply(documentInventory());
       }
       default:return reply({error:'지원하지 않는 작업입니다.'},400);
     }

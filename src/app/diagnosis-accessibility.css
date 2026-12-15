@@ -1,0 +1,10 @@
+.answer-review { margin: 1rem 0; text-align: left; }
+.chat-response-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.answer-review summary { cursor: pointer; padding: .8rem 0; font-weight: 700; }
+.answer-review p, .risk-report-consent span { font-size: .9rem; line-height: 1.7; }
+.answer-review label { display: grid; gap: .5rem; margin: 1rem 0; font-size: 1rem; line-height: 1.6; }
+.answer-review select { width: 100%; min-height: 44px; padding: .6rem; border: 1px solid #a8b8cd; border-radius: 8px; background: var(--surface, #fff); color: inherit; font: inherit; }
+.risk-report-consent { display: block; font-size: 1rem; line-height: 1.7; margin: 1rem 0; text-align: left; }
+.risk-report-consent input { width: 20px; height: 20px; margin-right: .5rem; vertical-align: middle; }
+.risk-report-consent span { display: block; margin: .5rem 0; }
+[data-theme="dark"] .answer-review select { background: #142e46; }

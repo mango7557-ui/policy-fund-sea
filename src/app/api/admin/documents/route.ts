@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { addDocument, changeDocument, DocumentError, documentInventory, readDocument } from "../../../../server/document-store";
+import {ingestBankDocument,syncBankDocumentAvailability} from "../../../../server/data-bank";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,7 +50,10 @@ export async function POST(request: NextRequest) {
     const form = await request.formData().catch(() => { throw new DocumentError(400, "파일 형식을 확인해 주세요."); });
     const file = form.get("file");
     if (!(file instanceof File) || file.size > 10_000_000) return json({ error: "10MB 이하의 파일을 선택해 주세요." }, 400);
-    return json(addDocument(file.name, String(form.get("category") || "기타"), String(form.get("note") || ""), new Uint8Array(await file.arrayBuffer())), 201);
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const stored=addDocument(file.name, String(form.get("category") || "기타"), String(form.get("note") || ""), bytes);
+    await ingestBankDocument(stored,bytes,{allowConsultation:form.get("allowConsultation")!=="false"},"server-admin");
+    return json(stored, 201);
   } catch (error) { return failure(error); }
 }
 
@@ -60,7 +64,9 @@ export async function PATCH(request: NextRequest) {
     const revision = request.headers.get("x-document-revision");
     const value = await request.json().catch(() => null);
     if (value?.action !== "edit" && value?.action !== "restore") return json({ error: "요청 형식을 확인해 주세요." }, 400);
-    return json(changeDocument(id, revision, value.action, value));
+    const changed=changeDocument(id, revision, value.action, value);
+    if(value.action==='restore')try{syncBankDocumentAvailability(id,true,'server-admin');}catch(error){changeDocument(id,changed.revision??changed.id,'trash');throw error;}
+    return json(changed);
   } catch (error) { return failure(error); }
 }
 
@@ -68,6 +74,8 @@ export async function DELETE(request: NextRequest) {
   if (!authorized(request)) return denied();
   try {
     const id = request.nextUrl.searchParams.get("id") ?? "";
-    return json(changeDocument(id, request.headers.get("x-document-revision"), "trash"));
+    const changed=changeDocument(id, request.headers.get("x-document-revision"), "trash");
+    try{syncBankDocumentAvailability(id,false,'server-admin');}catch(error){changeDocument(id,changed.revision??changed.id,'restore');throw error;}
+    return json(changed);
   } catch (error) { return failure(error); }
 }

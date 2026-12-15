@@ -16,8 +16,8 @@ export type Question = { key: AnswerKey; text: string; choices: { value: string;
 const q = (key: AnswerKey, text: string, options: [string, string][]): Question => ({ key, text, choices: options.map(([value, label]) => ({ value, label })) });
 export const DIAGNOSIS_QUESTIONS: Question[] = [
   q("purpose", "자금을 어디에 쓰실 예정이에요?", [["working", "운영비"], ["facility", "기계·시설 구입"], ["refinance", "대출 갈아타기"], ["unknown", "잘 모르겠어요"]]),
-  q("entity", "개인사업자세요, 법인사업자세요?", [["sole", "개인"], ["corporation", "법인"], ["prestartup", "창업 준비 중"]]),
-  q("operation", "지금도 사업장을 운영하고 계세요?", [["active", "영업 중이에요"], ["dormant", "잠시 쉬고 있어요"], ["closed", "폐업했어요"]]),
+  q("entity", "개인사업자세요, 법인사업자세요?", [["sole", "개인"], ["corporation", "법인"], ["prestartup", "창업 준비 중"], ["unknown", "잘 모르겠어요"]]),
+  q("operation", "지금도 사업장을 운영하고 계세요?", [["active", "영업 중이에요"], ["dormant", "잠시 쉬고 있어요"], ["closed", "폐업했어요"], ["unknown", "잘 모르겠어요"]]),
   q("tax", "아직 못 낸 세금이 있나요?", [["none", "없어요"], ["exception", "나눠 내는 중이에요"], ["active", "있어요"], ["unknown", "잘 모르겠어요"]]),
   q("overdue", "지금 밀린 대출금이나 카드값이 있나요?", [["none", "없어요"], ["cleared", "지금은 다 갚았어요"], ["active", "있어요"], ["unknown", "잘 모르겠어요"]]),
   q("credit", "신용회복이나 개인회생을 신청한 적이 있나요?", [["none", "없어요"], ["review", "있어요"], ["unknown", "잘 모르겠어요"]]),
@@ -27,8 +27,22 @@ export const DIAGNOSIS_QUESTIONS: Question[] = [
   q("finance", "요즘 사업 형편은 어떤가요?", [["normal", "꾸준한 편이에요"], ["weak", "적자나 빚이 부담돼요"], ["unknown", "잘 모르겠어요"]]),
   q("documents", "매출을 확인할 서류를 준비할 수 있나요?", [["ready", "준비할 수 있어요"], ["missing", "도움이 필요해요"], ["unknown", "잘 모르겠어요"]]),
 ];
+export function relevantDiagnosisQuestions(answers: Answers) {
+  // An unstarted business has no current operating history or historic sales records.
+  // The omitted facts remain absent, never converted into a favourable answer.
+  return DIAGNOSIS_QUESTIONS.filter(item => answers.entity !== "prestartup" || !["operation", "ceo", "finance", "documents"].includes(item.key));
+}
 export function nextQuestion(answers: Answers) {
-  return DIAGNOSIS_QUESTIONS.find(item => answers[item.key] === undefined) ?? null;
+  return relevantDiagnosisQuestions(answers).find(item => answers[item.key] === undefined) ?? null;
+}
+export function reviseAnswer(answers: Answers, key: AnswerKey, value: string): Answers {
+  const question = DIAGNOSIS_QUESTIONS.find(item => item.key === key);
+  if (!question?.choices.some(choice => choice.value === value)) return answers;
+  const revised = { ...answers, [key]: value };
+  if (key === "entity" && value !== answers.entity) {
+    for (const dependent of ["operation", "ceo", "finance", "documents"] as const) delete revised[dependent];
+  }
+  return revised;
 }
 export function answerQuestion(answers: Answers, key: AnswerKey, value: string): Answers {
   const question = nextQuestion(answers);
@@ -226,7 +240,11 @@ export function summarizeKnownFacts(answers: Answers): string {
 }
 
 export function freeDiagnosis(answers: Answers) {
-  const missing = DIAGNOSIS_QUESTIONS.filter(q => !answers[q.key] || answers[q.key] === "unknown").map(q => q.text);
+  if (answers.entity === "prestartup") {
+    answers = { ...answers };
+    for (const key of ["operation", "ceo", "finance", "documents"] as const) delete answers[key];
+  }
+  const missing = relevantDiagnosisQuestions(answers).filter(q => !answers[q.key] || answers[q.key] === "unknown").map(q => q.text);
   const blocked = answers.tax === "active" || answers.overdue === "active" || answers.operation === "closed" || answers.operation === "dormant" || answers.industry === "excluded";
   const profile = answers.profile || {};
   const assessment = profileAssessment(profile);

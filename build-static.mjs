@@ -9,7 +9,7 @@ export const siteDescription = "중소기업·소상공인을 위한 바른자�
 const siteUrl = publicOrigin + "/";
 const shareImage = `${publicOrigin}/bareun-share.jpg`;
 const themeInit = `(function(){try{var t=localStorage.getItem('bareunfund-theme')||localStorage.getItem('fundsea-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();`;
-const stylesheets = ["globals.css", "editorial.css", "admin.css", "maritime.css", "landing-entry.css", "landing-details.css", "service-unified.css", "master-admin.css"];
+const stylesheets = ["globals.css", "editorial.css", "admin.css", "maritime.css", "landing-entry.css", "landing-details.css", "service-unified.css", "master-admin.css", "notice-alias.css", "responsibility-risk.css", "diagnosis-accessibility.css", "data-bank.css", "chat-data-requests.css"];
 
 export async function readStyles() {
   const sheets = await Promise.all(stylesheets.map(file => readFile(`src/app/${file}`, "utf8")));

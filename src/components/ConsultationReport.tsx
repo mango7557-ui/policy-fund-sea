@@ -12,8 +12,9 @@ import {BarunScoreEditor} from "./BarunScoreEditor";
 import {calculateBarunScore} from "../engines/barun-score";
 import {AutomaticScoreEditor,AutomaticScoreSummary} from "./AutomaticScoreEditor";
 import {ExtendedAssessmentEditor,ExtendedAssessmentSummary} from "./ExtendedAssessmentEditor";
+import type { RepresentativeRiskAssessment } from "../engines/representative-risk";
 
-export function ConsultationReport({ answers, messages, busy, onRecheck }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void }) {
+export function ConsultationReport({ answers, messages, busy, onRecheck, responsibilityRisk }: { answers: Answers; messages: ReportMessage[]; busy: boolean; onRecheck: (report: Report) => void; responsibilityRisk?: RepresentativeRiskAssessment }) {
   const [report, setReport] = useState<Report | null>(null);
   const recommendationHold=Boolean(report&&(report.diagnosis.structure||report.diagnosis.status==="현재 곤란"||report.automaticScore?.result.hold||report.extendedAssessment?.result.gates.length));
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,7 +29,7 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <>
-    <button className="save-button" type="button" disabled={busy || !messages.some(m => m.role === "user")} onClick={() => setReport(createConsultationReport(answers, messages))}>
+    <button className="save-button" type="button" disabled={busy || (!messages.some(m => m.role === "user") && !Object.keys(answers).length && !responsibilityRisk)} onClick={() => setReport(createConsultationReport(answers, messages, responsibilityRisk))}>
       상담 보고서 자동 생성
     </button>
     <MemberReports report={report} onOpen={setReport} />
@@ -64,6 +65,9 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
           <h2 id="consultation-report-title">{report.title}</h2>
           <p>{new Date(report.createdAt).toLocaleString("ko-KR")}</p>
           <p>{report.disclaimer}</p>
+          {report.responsibilityRisk && <section><h3>대표자 책임·경영위험 사전 확인</h3><p>{report.responsibilityRisk.disclaimer}</p><p>기준일 {report.responsibilityRisk.assessedAt} · {report.responsibilityRisk.statusLabel} · 규칙 {report.responsibilityRisk.ruleVersion}</p>
+            {report.responsibilityRisk.taxAssessments.map(tax => <section key={tax.taxId}><h4>{tax.jurisdiction === "NATIONAL" ? "국세" : "지방세"} · 입력 조건의 간편 계산</h4><p>해당 세목 기준일: {tax.legalReferenceDate || "자료 확인 필요"}</p><dl><dt>입력 그룹 지분비율</dt><dd>{tax.shareRatioPct === null ? "계산 보류" : `${tax.shareRatioPct}%`}</dd><dt>법인재산 충당 후 부족액</dt><dd>{tax.shortfallKrw === null ? "자료 확인 필요" : `${tax.shortfallKrw.toLocaleString("ko-KR")}원`}</dd><dt>조건부 추정 납세한도</dt><dd>{tax.estimatedLimitKrw === null ? "자료 확인 필요" : `${tax.estimatedLimitKrw.toLocaleString("ko-KR")}원`}</dd></dl><p>지분 요건과 개인책임 확정은 다르며, 실질 요건과 증빙 확인이 필요합니다.</p></section>)}
+            <ul>{report.responsibilityRisk.findings.map((item, index) => <li key={item.ruleId + index}><strong>{item.title}</strong> · {item.detail}<p>다음 확인: {item.action}</p></li>)}</ul>{report.responsibilityRisk.hasUnresolvedItems && <p>미확인 항목이 남아 있습니다. 책임 확정이나 면책 결과가 아닙니다.</p>}<details><summary>책임 진단의 공식 근거</summary><ul>{report.responsibilityRisk.sources.map(source => <li key={source.id}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a><p>{source.note}</p></li>)}</ul></details></section>}
           {report.barunPort ? <>
             <dl className="barunport-highlights">{report.barunPort.highlights.map(r => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
             {report.barunPort.sections.map((s, i) => <section className="barunport-section" key={s.title}>
@@ -92,3 +96,4 @@ export function ConsultationReport({ answers, messages, busy, onRecheck }: { ans
     </dialog>
   </>;
 }
+
