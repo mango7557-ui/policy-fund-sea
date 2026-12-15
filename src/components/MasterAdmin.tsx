@@ -54,7 +54,7 @@ export default function MasterAdmin() {
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) {
       if (response.status === 401 && auth) { setSession(null); setDashboard(null); }
-      throw new Error(data?.error || "관리자 서버에 연결하지 못했습니다. 서버 설치 상태를 확인해 주세요.");
+      throw new Error(action === "status" ? "관리자 서버에 연결하지 못했습니다. 설치를 마친 뒤 ‘연결 다시 확인’을 눌러 주세요." : data?.error || "관리자 서버에 연결하지 못했습니다. 서버 설치 상태를 확인해 주세요.");
     }
     return data as T;
   }
