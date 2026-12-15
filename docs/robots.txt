@@ -2,5 +2,6 @@
 # No new provider-specific training preference is introduced here.
 User-agent: *
 Disallow: /api/
+Disallow: /admin
 
 Sitemap: https://barunfund.kr/sitemap.xml

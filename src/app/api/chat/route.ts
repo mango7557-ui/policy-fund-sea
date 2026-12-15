@@ -1,3 +1,4 @@
+import {adminRequest} from '../../../server/admin-http';
 import {noticeRequest} from '../../../server/notice-http';
 import {briefingRequest} from '../../../server/briefing-http';
 import {MONTHLY_LIMIT,budgetKrw,accountingKrwPerUsd,openAIChat,openAIKey,OPENAI_MODEL} from '../../../server/openai-chat';
@@ -53,6 +54,7 @@ const OLLAMA_BASE_URL =
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen2.5:7b";
 
 export async function OPTIONS(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='admin')return adminRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   return new NextResponse(null, { status: 204, headers: process.env.NODE_ENV === "development" ? CORS_HEADERS : {} });
@@ -141,6 +143,7 @@ function resolveGeminiConfig(clientKey?: string): {
 }
 
 export async function GET(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='admin')return adminRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   const ollama = await checkOllamaStatus();
@@ -282,6 +285,7 @@ async function callGeminiChat(params: {
 }
 
 export async function POST(req: NextRequest) {
+  if(req.nextUrl.searchParams.get('resource')==='admin')return adminRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='notices')return noticeRequest(req);
   if(req.nextUrl.searchParams.get('resource')==='briefings')return briefingRequest(req);
   if (process.env.NODE_ENV === "production") {
@@ -421,7 +425,7 @@ export async function POST(req: NextRequest) {
       "금전을 가리킬 때는 자금이라고 표현하세요. 당신은 정책자금 상담을 돕는 AI 도우미 '바름이'입니다. 첫 문장에서 방금 들은 구체적인 사정이나 걱정을 짧게 받아 주세요. 감정을 단정하지 말고 질문에 답한 뒤 필요한 한 가지만 물어보세요. 실제 사람이나 특정 경력의 전문가라고 주장하지 마세요.",
       "쉬운 일상말로 짧게 답하세요. 질문은 한 번에 한 가지 사실만 물으세요. 업종과 규모처럼 두 가지를 합쳐 묻지 마세요. 직전 질문을 기준으로 짧은 답의 뜻을 이해하고, 사용자가 정정한 사실을 우선하세요. 용어를 되묻거나 화제를 바꾸면 지금 요청한 내용을 먼저 답하세요. 공감을 위한 감탄사나 마무리 질문은 반복하지 마세요.",
       buildEvolutionPromptContext(evolvedState),
-      trainingPrompt(training, message),
+      trainingPrompt(serverTraining, message),
       "",
       "[전문가로서 지켜야 할 사실 원칙]",
       "- '90% 승인', '무조건 승인', '확정 금액' 같은 단정 표현은 쓰지 마세요.",

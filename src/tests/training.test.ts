@@ -56,12 +56,17 @@ describe("training knowledge", () => {
     delete process.env.ADMIN_ACCESS_TOKEN;
     expect((await GET(request())).status).toBe(503);
   });
-  it("serves only published entries publicly and rejects conflicting updates", async () => {
+  it("keeps server knowledge private while preserving client compatibility and rejecting conflicting updates", async () => {
     setup();
-    const payload = { ...EMPTY_TRAINING, entries: [entry(), entry({ id: "draft", status: "draft" })] };
+    const payload = { ...EMPTY_TRAINING, entries: [entry(), entry({ id: "draft", status: "draft", content: "PRIVATE_DRAFT" }), entry({ id: "master", category: "상담 원칙", content: "INTERNAL_MASTER_INSTRUCTION" })] };
     expect((await PUT(request("PUT", undefined, payload))).status).toBe(200);
-    expect((await (await GET(request())).json()).entries).toHaveLength(2);
-    expect((await (await publicKnowledge(new Request("http://localhost/api/knowledge"))).json()).entries.map((e: TrainingEntry) => e.id)).toEqual(["one"]);
+    expect((await (await GET(request())).json()).entries).toHaveLength(3);
+    const publicData = await (await publicKnowledge(new Request("http://localhost/api/knowledge"))).json();
+    expect(parseTrainingStore(publicData)).toEqual({ version: 1, revision: 1, entries: [] });
+    expect(publicData.serverManaged).toBe(true);
+    expect(JSON.stringify(publicData)).not.toContain("PRIVATE_DRAFT");
+    expect(JSON.stringify(publicData)).not.toContain("INTERNAL_MASTER_INSTRUCTION");
+    expect(trainingPrompt(readTraining().entries, "운전자금")).toContain("INTERNAL_MASTER_INSTRUCTION");
     expect((await PUT(request("PUT", undefined, payload))).status).toBe(409);
   });
   it.each([

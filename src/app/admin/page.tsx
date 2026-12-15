@@ -1,8 +1,8 @@
-import LearningAdmin from "../../components/LearningAdmin";
+import MasterAdmin from "../../components/MasterAdmin";
 
 export const metadata = {
-  title: "학습 관리 | 바른자금",
+  title: "관리자 | 바른자금",
   robots: { index: false, follow: false },
 };
 
-export default function AdminPage() { return <LearningAdmin />; }
+export default function AdminPage() { return <MasterAdmin />; }

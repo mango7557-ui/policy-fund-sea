@@ -8,6 +8,9 @@ export async function GET(request: Request) {
   if (origin && publicOrigins.includes(origin)) headers.set("Access-Control-Allow-Origin", origin);
   try {
     const store = readTraining();
-    return NextResponse.json({ ...store, entries: store.entries.filter(e => e.status === "published") }, { headers });
+    // "Published" means available to the server-side counselor, not permission
+    // to export the administrator's full source material and instructions.
+    // Preserve the former client response shape without disclosing raw records.
+    return NextResponse.json({ version: store.version, revision: store.revision, entries: [], serverManaged: true }, { headers });
   } catch { return NextResponse.json({ error: "학습 자료를 불러오지 못했습니다." }, { status: 503, headers }); }
 }

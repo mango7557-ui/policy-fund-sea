@@ -48,6 +48,9 @@ for (const target of ["dist", "docs"]) {
   await Promise.all(outputs.map(file => writeFile(path.join(target, file.name), file.contents)));
   await writeFile(path.join(target, "site.css"), css);
   await writeFile(path.join(target, "index.html"), html);
+  await mkdir(path.join(target, "admin"), {recursive:true});
+  const adminHtml=renderPage({published:false, body:"", styles:`<base href="../"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./site.css?v=${version(css)}">`, scriptTag:`<script type="module" src="./app.js?v=${version(entry.contents)}"></script>`, preloads}).replace(`<title>바른자금 | 기업 자금조달 진단과 상담</title>`, `<title>관리자 | 바른자금</title>`);
+  await writeFile(path.join(target, "admin", "index.html"), adminHtml);
   await writeFile(path.join(target, ".nojekyll"), "");
 
   const currentFiles = new Set(outputs.map(file => path.basename(file.name)));

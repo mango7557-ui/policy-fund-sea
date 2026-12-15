@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import FundSeaExperience from "./FundSeaExperience";
 
-const LearningAdmin = lazy(() => import("./LearningAdmin").catch(() => ({
+const LearningAdmin = lazy(() => import("./MasterAdmin").catch(() => ({
   default: function AdminLoadError() {
     return (
       <main>
@@ -20,7 +20,7 @@ export default function ExperienceRouter() {
   useEffect(() => {
     const update = () => {
       const hash = window.location.hash;
-      setAdmin(hash === "#admin" || hash === "#admin-content");
+      setAdmin(/^\/admin(?:\/|$)/.test(window.location.pathname) || hash === "#admin" || hash === "#admin-content");
       if (hash === "#admin") window.scrollTo(0, 0);
     };
     update();
